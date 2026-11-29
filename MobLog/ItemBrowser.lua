@@ -8,6 +8,11 @@ local closed = {observed=true,unlooted=true,sources=true,possible=true}
 local prepareButton,searchStatus
 local searchSequence=0
 local itemBuckets, inventoryButton, focusedItem
+local function ItemLabel(item)
+    if item.link then return (item.link:gsub("|h%[(.-)%]|h", "|h%1|h", 1)) end
+    return item.name
+end
+
 local function RarityLabel(entry)
     local color=type(entry.key)=="number" and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[entry.key]
     local hex=color and string.format("ff%02x%02x%02x",math.floor(color.r*255+0.5),math.floor(color.g*255+0.5),math.floor(color.b*255+0.5)) or entry.color
@@ -240,7 +245,7 @@ function ML.RefreshItems()
         empty:SetText("No matches in the available search index.\nUse Prepare search for missing names and rarities, or search by item ID.")
     end
     if chosen then ML.LoadCatalogItem(chosen,search:GetText()=="" and rarity=="all") end
-    heading:SetText(chosen and (chosen.link or chosen.name) or "Select an item")
+    heading:SetText(chosen and ItemLabel(chosen) or "Select an item")
     ML.RefreshInventoryCatalogCount()
     explanation:SetText(chosen and chosen.gathered and "Gathering sources show your recorded harvest locations.\nObserved and possible drops are listed separately."
         or "Observed sources show your personal drop rates.\nPossible sources have no recorded drop for this item yet.")
@@ -306,7 +311,7 @@ function ML.RefreshItemRows()
     Draw(left)
     -- Refresh the selected heading only; keep list membership/selection/scroll.
     local item=itemBuckets and itemBuckets.byID[selected]
-    if item then ML.LoadCatalogItem(item,false); heading:SetText(item.link or item.name) end
+    if item then ML.LoadCatalogItem(item,false); heading:SetText(ItemLabel(item)) end
 end
 
 function ML.RefreshItemSearchStatus()
@@ -332,7 +337,7 @@ end
 function ML.BuildItemBrowser(parent,ui)
     Text,Panel,Button=ui.Text,ui.Panel,ui.Button
     page=CreateFrame("Frame",nil,parent); page:SetAllPoints()
-    search=ML.BuildItemSearchField(page,Text)
+    search=ML.BuildItemSearchField(page,Text,-195)
     search:SetScript("OnTextChanged",function(_, userInput)
         if not left then return end
         if userInput then focusedItem = nil end
@@ -344,18 +349,18 @@ function ML.BuildItemBrowser(parent,ui)
             left.scroll:SetVerticalScroll(0); ML.RefreshItems()
         end)
     end)
-    ML.BuildSortDropdown(page,ui,"items","items",206,-197,164,function()
+    ML.BuildSortDropdown(page,ui,"items","items",206,-209,164,function()
         left.scroll:SetVerticalScroll(0); ML.RefreshItems()
     end)
     rarityButton=ML.CreateDropdown(page,220,ML.ItemRarityFilters,function() return rarity end,ML.SetItemRarityFilter,RarityLabel)
-    rarityButton:SetPoint("TOPLEFT",26,-226)
+    rarityButton:SetPoint("TOPLEFT",26,-241)
     prepareButton=Button(page,"Prepare search",116,function()
         if ML.ItemSearchStatus() then ML.PauseItemSearchPreparation(); return end
         search:SetText(""); ML.SetItemRarityFilter("all")
         ML.PrepareItemSearch(function() return page:IsVisible() end)
         ML.RefreshItems()
     end)
-    prepareButton:SetPoint("TOPLEFT",254,-226)
+    prepareButton:SetPoint("TOPLEFT",254,-241)
     prepareButton:SetScript("OnEnter",function(self)
         GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
         GameTooltip:AddLine("Prepare item search",1,0.82,0)
@@ -363,7 +368,7 @@ function ML.BuildItemBrowser(parent,ui)
         GameTooltip:Show()
     end)
     prepareButton:SetScript("OnLeave",function() GameTooltip:Hide() end)
-    areaButton=ML.BuildAreaNavigation(page,ui,26,-145,846,function(key) area=key; left.scroll:SetVerticalScroll(0); ML.RefreshItems() end)
+    areaButton=ML.BuildAreaNavigation(page,ui,26,-154,846,function(key) area=key; left.scroll:SetVerticalScroll(0); ML.RefreshItems() end)
     local function List(parentFrame,x,y,width,height,update,click)
         local clip=CreateFrame("Frame",nil,parentFrame); clip:SetPoint("TOPLEFT",x,y); clip:SetSize(width+26,height); clip:SetClipsChildren(true)
         local scroll=CreateFrame("ScrollFrame",nil,clip,"UIPanelScrollFrameTemplate"); scroll:SetPoint("TOPLEFT"); scroll:SetSize(width,height)
@@ -372,15 +377,15 @@ function ML.BuildItemBrowser(parent,ui)
         scroll:HookScript("OnVerticalScroll",function() Draw(state) end)
         return state
     end
-    left=List(page,26,-260,344,276,function(row,entry)
+    left=List(page,26,-273,344,263,function(row,entry)
         local item=entry.item; ML.LoadCatalogItem(item,search:GetText()=="" and rarity=="all"); row.catalogItem=item
-        row.icon:SetTexture(item.icon or 134400); row.title:SetText(item.link or item.name)
+        row.icon:SetTexture(item.icon or 134400); row.title:SetText(ItemLabel(item))
         row.subtitle:SetText(item.quantity>0 and string.format("%d items · %d observed sources",item.quantity,#item.sources)
             or (item.gathered and (item.gathered.quantity .. " items observed while gathering")
             or (item.sharedDrops or item.sharedGathers) and "Imported source" or "Not observed · no drops recorded"))
         row:SetBackdropColor(item.id==selected and 0.16 or 0.065,item.id==selected and 0.12 or 0.055,0.04,1)
     end,function(entry) if selected~=entry.item.id then ML.PushView() end; selected=entry.item.id; right.scroll:SetVerticalScroll(0); ML.RefreshItems() end)
-    local panel=Panel(page); panel:SetPoint("TOPLEFT",410,-185); panel:SetSize(462,388)
+    local panel=Panel(page); panel:SetPoint("TOPLEFT",410,-195); panel:SetSize(462,388)
     heading=Text(panel,17,{0.92,0.76,0.45}); heading:SetPoint("TOPLEFT",14,-15); heading:SetSize(430,24); heading:SetWordWrap(false)
     explanation=Text(panel,11); explanation:SetPoint("TOPLEFT",14,-51); explanation:SetSize(430,36)
     inventoryButton=Button(panel,"In inventory: 0",151,function() ML.OpenInventoryItem(selected) end)
@@ -425,7 +430,7 @@ function ML.BuildItemBrowser(parent,ui)
         local id=entry.source and entry.source.mob.id or entry.npc
         ML.OpenMob(id)
     end)
-    empty=Text(page,13); empty:SetPoint("TOPLEFT",36,-266); empty:SetWidth(310)
+    empty=Text(page,13); empty:SetPoint("TOPLEFT",36,-279); empty:SetWidth(310)
     ML.BuildFooterNote(page,Text,"Personal drop samples; bag receipt is not verified.\nPossible sources may be incomplete or conditional. Hover for details.",
         "Not observed drops are items without a drop recorded by MobLog; bag receipt is not verified.\nPossible sources may be incomplete or conditional. Percentages use your observations only.")
     searchStatus=Text(page,10); searchStatus:SetPoint("TOPLEFT",28,-540); searchStatus:SetSize(344,32)

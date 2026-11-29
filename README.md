@@ -6,10 +6,10 @@ includes an optional bundled creature/loot catalog for discoveries still ahead.
 
 ## Install and open
 
-Copy **MobLog** and **MobLog_TrinityDB** from **MobLog-1.21.zip** into
+Copy **MobLog** and **MobLog_TrinityDB** from **MobLog-1.22.zip** into
 World of Warcraft/_retail_/Interface/AddOns/. Restart WoW after updating.
 For Forever, install **MobLog** and **MobLog_ForeverDB** from
-**MobLog-1.21-Forever.zip** into `_forever_/Interface/AddOns/`.
+**MobLog-1.22-Forever.zip** into `_forever_/Interface/AddOns/`.
 Use the package matching your client. Each package contains two addon folders. No external addon or library is
 needed. Personal records and preferences are preserved.
 
@@ -50,9 +50,11 @@ Confirm removal**.
 ## My inventory
 
 Open **Items → My inventory** to search the recorded holdings of your characters
-by item name or ID. Filter by character or item type and select an item to see
-quantities, storage locations, and when they were checked. The coin balance opens
-the breakdown of recorded gold by character and shared bank. Item tooltips show
+by item name or ID. Use the category tabs and their detail filters to browse
+weapons, armor slots, and other item types. Filter by character or storage
+and select an item to see quantities, storage locations, and when they were
+checked. The coin balance follows the character and faction filters.
+Click it to see the breakdown by character and shared bank. Item tooltips show
 totals for each recorded character and quantities by storage location, including
 recorded bank tabs. The shared bank is listed once. Toggle this under
 **Show inventory counts on item tooltips**.
@@ -235,4 +237,4 @@ The Forever catalog uses separate creature, loot and map references. Coverage is
 incomplete: some names and creature details require a personal encounter before
 the game can supply them. Instances remain loot-based only.
 
-Current release: [Changelog](publishing/changelog-1.21.md) · [Release notes](publishing/release-notes-1.21.md).
+[Current changelog](publishing/changelog-1.22.md) · [Current release notes](publishing/release-notes-1.22.md)

@@ -48,13 +48,14 @@ function ML.SetViewScroll(scroll,value)
     scroll:SetVerticalScroll(math.max(0,math.min(value or 0,math.max(0,child:GetHeight()-scroll:GetHeight()))))
 end
 
-function ML.BuildItemSearchField(parent, text)
+function ML.BuildItemSearchField(parent, text, top)
+    top = top or -183
     local label = text(parent, 10)
-    label:SetPoint("TOPLEFT", 28, -183)
+    label:SetPoint("TOPLEFT", 28, top)
     label:SetText("ITEM NAME OR ID")
     local search = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
     search:SetSize(160, 28)
-    search:SetPoint("TOPLEFT", 34, -197)
+    search:SetPoint("TOPLEFT", 34, top - 14)
     search:SetAutoFocus(false)
     search:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     return search

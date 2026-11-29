@@ -4,7 +4,7 @@
 
 Build your own bestiary as you explore Azeroth. Keep track of the creatures you meet, the loot you find, and the places worth coming back to.
 
-**New in 1.21.** Share recorded loot sources, creature locations, and gathering spots directly with another MobLog player in game. The recipient can preview the finds, choose what to keep, and undo an import later.
+**New in 1.22.** Find gear, consumables, and crafting materials faster with category tabs and detail filters in **My inventory**. Narrow your results to a character or storage location and check the coin balance for the selected character and faction.
 
 [Choose your client on CurseForge](https://www.curseforge.com/wow/addons/moblog/files/all) · [See more screenshots](https://www.curseforge.com/wow/addons/moblog/gallery)
 
@@ -72,7 +72,9 @@ Use **Prepare search** to fetch missing item names and rarities in batches. Prep
 
 *Log in on each character to record their bags, gear, and carried money. Open their bank to record its contents.*
 
-Filter by character, storage, or item type and check the last scan time next to each recorded location. **View drop sources** opens the catalog, and **In inventory** takes you back to your holdings. Item tooltips show each character's recorded total and how much is in bags, equipped, or on each recorded bank tab. The shared bank is listed once where available. The display is on by default and can be toggled with **Show inventory counts on item tooltips**. Each client keeps its own inventory history.
+Choose a category such as **Gear**, **Consumables**, or **Materials**. In **Gear**, choose **Weapons**, **Armor**, or **Accessories**, then narrow the list by weapon type or equipment slot. The **Storage** dropdown limits item counts and locations to the selected storage. The coin display follows the character and faction choices.
+
+Check the last scan time next to each recorded location. **View drop sources** opens the catalog, and **In inventory** takes you back to your holdings. Item tooltips show each character's recorded total and how much is in bags, equipped, or on each recorded bank tab. The shared bank is listed once where available. The display is on by default and can be toggled with **Show inventory counts on item tooltips**. Each client keeps its own inventory history.
 
 **My inventory** starts on **Own faction**. Switch to **All factions** to include every recorded character. Item tooltips start on **All factions** and have a separate setting under **Options → AddOns → MobLog → Inventory factions in item tooltips**. The shared bank is available in either mode. Older records without a known faction remain visible under **All factions**. Log in once on those characters to record their faction.
 
@@ -112,8 +114,8 @@ Use **Add note** to keep a separate reminder on an individual NPC variant, inclu
 
 | Client | Download | Folders to extract |
 | --- | --- | --- |
-| WoW Retail | `MobLog-1.21.zip` | `MobLog` and `MobLog_TrinityDB` |
-| WoW Forever | `MobLog-1.21-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
+| WoW Retail | `MobLog-1.22.zip` | `MobLog` and `MobLog_TrinityDB` |
+| WoW Forever | `MobLog-1.22-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
 
 Extract both folders into `_retail_/Interface/AddOns/` for Retail or `_forever_/Interface/AddOns/` for Forever, then fully restart WoW. Updating preserves your existing records and preferences within each client. Type `/moblog` or `/ml`, or click the MobLog minimap button to open your journal. The catalog is included and works without external addons. The interface is in English, and available creature, item, and location names follow your game client's language.
 

@@ -814,12 +814,12 @@ local function BuildItems()
     local ui = { Text = Text, Panel = Panel, Button = Button }
     itemPage = ML.BuildItemBrowser(window, ui)
     inventoryPage = ML.BuildInventoryView(window, ui)
+    local width, gap = 150, 8
     for i, mode in ipairs({ "catalog", "inventory" }) do
-        local tab = Button(window, mode == "catalog" and "Item catalog" or "My inventory", 132, function()
+        local tab = Button(window, mode == "catalog" and "Item catalog" or "My inventory", width, function()
             SelectItemMode(mode)
         end)
-        tab:SetPoint("TOPLEFT", 26 + (i - 1) * 139, -121)
-        tab:SetHeight(23)
+        tab:SetPoint("TOPLEFT", 26 + (i - 1) * (width + gap), -121)
         tab:Hide()
         itemTabs[mode] = tab
     end

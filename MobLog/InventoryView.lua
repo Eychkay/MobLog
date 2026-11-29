@@ -5,11 +5,28 @@ local _, ML = ...
 local view, refresh
 local metadata = {}
 local tooltipRequests = {}
-local filters = {
-    { label = "All item types" },
-    { label = "Equipment", classes = { [2] = true, [4] = true } },
-    { label = "Consumables", classes = { [0] = true } },
-    { label = "Materials", classes = { [5] = true, [7] = true } },
+local categories = {
+    { key = "all", label = "All", icon = "INV_Misc_Bag_08", width = 100 },
+    { key = "gear", label = "Gear", icon = "INV_Sword_04" },
+    { key = "consumables", label = "Consumables", icon = "INV_Potion_51", width = 132 },
+    { key = "materials", label = "Materials", icon = "INV_Ingot_02" },
+    { key = "recipes", label = "Recipes", icon = "INV_Scroll_03" },
+    { key = "quest", label = "Quest", icon = "INV_Misc_Note_01" },
+    { key = "other", label = "Other", icon = "INV_Misc_Gear_01" },
+}
+local gearGroups = {
+    { key = "all", label = "All gear" }, { key = "weapons", label = "Weapons" },
+    { key = "armor", label = "Armor" }, { key = "accessories", label = "Accessories" },
+}
+local classCategory = {
+    [0] = "consumables", [2] = "gear", [3] = "materials", [4] = "gear",
+    [5] = "materials", [7] = "materials", [9] = "recipes", [12] = "quest",
+}
+local accessorySlots = { INVTYPE_NECK = true, INVTYPE_FINGER = true, INVTYPE_TRINKET = true }
+local professionSlots = { INVTYPE_PROFESSION_TOOL = true, INVTYPE_PROFESSION_GEAR = true }
+local detailLabels = {
+    weapons = "All weapon types", armor = "All armor slots", accessories = "All accessory slots",
+    consumables = "All consumables", materials = "All materials", recipes = "All professions",
 }
 local ink = { 0.24, 0.14, 0.07 }
 local muted = { 0.34, 0.21, 0.10 }
@@ -33,8 +50,8 @@ end
 
 local function Paper(parent, x, width)
     local leaf = CreateFrame("Frame", nil, parent)
-    leaf:SetPoint("TOPLEFT", x, -237)
-    leaf:SetSize(width, 338)
+    leaf:SetPoint("TOPLEFT", x, -291)
+    leaf:SetSize(width, 284)
     local texture = leaf:CreateTexture(nil, "BACKGROUND")
     texture:SetAllPoints()
     if C_Texture and C_Texture.GetAtlasInfo("QuestBG-Parchment") then
@@ -99,17 +116,90 @@ end
 local function ItemDetails(item)
     local info = metadata[item.id]
     if not info then
-        local name, link, quality, _, _, _, _, _, _, icon, _, class = C_Item.GetItemInfo(item.id)
-        if not name and C_Item.GetItemInfoInstant then
-            local _, _, _, _, instantIcon, instantClass = C_Item.GetItemInfoInstant(item.id)
-            icon, class = instantIcon, instantClass
+        info = {}
+        local getInfo = C_Item and C_Item.GetItemInfo or GetItemInfo
+        if getInfo then
+            local name, link, quality, _, _, _, subtype, _, slot, icon, _, class, subclass = getInfo(item.id)
+            info.name, info.link, info.quality = ML.Public(name), ML.Public(link), ML.Public(quality)
+            info.subtype, info.slot, info.icon = ML.Public(subtype), ML.Public(slot), ML.Public(icon)
+            info.class, info.subclass = ML.Public(class), ML.Public(subclass)
         end
-        info = { name = name, link = link, quality = quality, icon = icon, class = class }
+        local getInstant = C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
+        if getInstant and (not info.class or not info.subclass or not info.slot or not info.subtype) then
+            local _, _, subtype, slot, icon, class, subclass = getInstant(item.id)
+            info.subtype = info.subtype or ML.Public(subtype)
+            info.slot = info.slot or ML.Public(slot)
+            info.icon = info.icon or ML.Public(icon)
+            info.class = info.class or ML.Public(class)
+            info.subclass = info.subclass or ML.Public(subclass)
+        end
         metadata[item.id] = info
     end
     local name = info.name or (item.link and item.link:match("%[(.-)%]")) or ("Item #" .. item.id)
-    local rarity = info.quality or item.quality
-    return name, item.link or info.link, item.icon or info.icon, info.class, rarity
+    return name, info
+end
+
+local function GearGroup(info)
+    if info.class == 2 then return "weapons" end
+    if accessorySlots[info.slot] then return "accessories" end
+    return "armor"
+end
+
+local function ItemDetailChoice(context, info)
+    if context == "armor" or context == "accessories" then
+        local slot = info.slot == "INVTYPE_ROBE" and "INVTYPE_CHEST" or info.slot
+        local label = slot and slot ~= "" and _G[slot]
+        if label then return slot, label end
+    elseif info.class and info.subclass and info.subtype and info.subtype ~= "" then
+        return info.class .. ":" .. info.subclass, info.subtype
+    end
+end
+
+local function BuildFilterTabs(page, ui, options, top, width, height, select)
+    local buttons = {}
+    local x = 26
+    for _, option in ipairs(options) do
+        local key = option.key
+        local button = CreateFrame("Button", nil, page, "BackdropTemplate")
+        local tabWidth = option.width or width
+        button:SetSize(tabWidth, height)
+        button:SetPoint("TOPLEFT", x, top)
+        x = x + tabWidth + 6
+        button:SetBackdrop({
+            bgFile = "Interface\\Buttons\\WHITE8X8",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 },
+        })
+        button:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        button:SetScript("OnClick", function() select(key) end)
+        local label = ui.Text(button, option.icon and 12 or 11)
+        label:SetText(option.label)
+        if option.icon then
+            local icon = button:CreateTexture(nil, "ARTWORK")
+            icon:SetSize(22, 22)
+            icon:SetPoint("LEFT", 7, 0)
+            icon:SetTexture("Interface\\Icons\\" .. option.icon)
+            icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            label:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+        else label:SetPoint("CENTER") end
+        button.label = label
+        buttons[key] = button
+    end
+    return buttons
+end
+
+local function MarkFilterTabs(buttons, selected)
+    for key, button in pairs(buttons) do
+        if key == selected then
+            button:SetBackdropColor(0.30, 0.20, 0.09, 1)
+            button:SetBackdropBorderColor(0.96, 0.75, 0.31, 1)
+            button.label:SetTextColor(1, 0.86, 0.57)
+        else
+            button:SetBackdropColor(0.12, 0.095, 0.07, 1)
+            button:SetBackdropBorderColor(0.47, 0.37, 0.25, 1)
+            button.label:SetTextColor(0.91, 0.86, 0.78)
+        end
+    end
 end
 
 local function ShowItemTooltip(button)
@@ -180,8 +270,12 @@ function ML.RefreshInventoryGold()
         balances[#balances + 1] = { owner = owner, count = money.amount, stamp = money.stamp }
         total = total + money.amount
     end
-    for guid, saved in pairs(ML.InventoryCharacters()) do AddBalance(guid, saved.money) end
-    AddBalance("shared", ML.InventorySharedMoney())
+    for guid, saved in pairs(ML.InventoryCharacters()) do
+        if (not view.owner or view.owner == guid) and (view.allFactions or ML.InventoryOwnerFaction(guid)) then
+            AddBalance(guid, saved.money)
+        end
+    end
+    if not view.owner or view.owner == "shared" then AddBalance("shared", ML.InventorySharedMoney()) end
     view.gold.amount:SetText(CoinDisplay(total))
     if not view.showGold then return end
     table.sort(balances, function(a, b)
@@ -197,13 +291,16 @@ function ML.RefreshInventoryView()
 end
 
 function ML.GetInventoryView()
-    return { query = view.search:GetText(), owner = view.owner, filter = view.filter, allFactions = view.allFactions,
+    return { query = view.search:GetText(), owner = view.owner, category = view.category, gear = view.gear,
+        detailSelections = ML.CopyViewTable(view.detailSelections), storage = view.storage, allFactions = view.allFactions,
         selected = view.selected, itemOffset = view.items:GetVerticalScroll(),
         locationOffset = view.locations:GetVerticalScroll(), showGold = view.showGold }
 end
 
 function ML.RestoreInventoryView(state)
-    view.owner, view.filter = state.owner, state.filter or 1
+    view.owner, view.category, view.gear = state.owner, state.category or "all", state.gear or "all"
+    view.storage = state.storage or "all"
+    view.detailSelections = ML.CopyViewTable(state.detailSelections)
     view.allFactions = state.allFactions == true
     view.search:SetText(state.query or "")
     view.selected = state.selected
@@ -211,7 +308,7 @@ function ML.RestoreInventoryView(state)
     refresh()
     view.factions:GenerateMenu()
     view.owners:GenerateMenu()
-    view.types:GenerateMenu()
+    view.storageButton:GenerateMenu()
     ML.SetViewScroll(view.items, state.itemOffset)
     ML.SetViewScroll(view.locations, state.locationOffset)
 end
@@ -238,26 +335,60 @@ end
 function ML.BuildInventoryView(parent, ui)
     local page = CreateFrame("Frame", nil, parent)
     page:SetAllPoints()
-    view = { frame = page, filter = 1, allFactions = false }
+    view = { frame = page, category = "all", gear = "all", storage = "all", allFactions = false,
+        detailSelections = {}, detailChoices = {} }
     local function ResetList()
         view.items:SetVerticalScroll(0)
         view.locations:SetVerticalScroll(0)
         refresh()
     end
-    view.search = ML.BuildItemSearchField(page, ui.Text)
+    local searchAnchor = CreateFrame("Frame", nil, page)
+    searchAnchor:SetPoint("TOPLEFT", page, "TOPLEFT", 0, 26)
+    searchAnchor:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 26)
+    view.search = ML.BuildItemSearchField(searchAnchor, ui.Text)
+    view.search:SetWidth(191)
     view.search:SetScript("OnTextChanged", function(_, userInput) if userInput then ResetList() end end)
     view.factions = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
-    view.factions:SetPoint("TOPLEFT", 206, -197)
-    view.factions:SetWidth(129)
+    view.factions:SetPoint("TOPLEFT", 501, -171)
+    view.factions:SetWidth(147)
     view.owners = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
-    view.owners:SetPoint("TOPLEFT", 347, -197)
-    view.owners:SetWidth(214)
-    view.types = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
-    view.types:SetPoint("TOPLEFT", 573, -197)
-    view.types:SetWidth(130)
+    view.owners:SetPoint("TOPLEFT", 240, -171)
+    view.owners:SetWidth(248)
+    view.categoryTabs = BuildFilterTabs(page, ui, categories, -210, 116, 35, function(key)
+        view.detailButton:CloseMenu()
+        view.category = key
+        ResetList()
+    end)
+    view.gearTabs = BuildFilterTabs(page, ui, gearGroups, -252, 80, 25, function(key)
+        view.detailButton:CloseMenu()
+        view.gear = key
+        ResetList()
+    end)
+    view.detailButton = ML.CreateDropdown(page, 216, function() return view.detailChoices end, function()
+        local choice = view.detailSelections[view.detailContext]
+        return choice and choice.key or "all"
+    end, function(key)
+        if key == "all" then
+            view.detailSelections[view.detailContext] = nil
+        else
+            for _, choice in ipairs(view.detailChoices) do
+                if choice.key == key then view.detailSelections[view.detailContext] = choice; break end
+            end
+        end
+        ResetList()
+    end)
+    view.storageButton = ML.CreateDropdown(page, 204, {
+        { key = "all", label = "All storage" }, { key = "bags", label = "Bags" },
+        { key = "equipment", label = "Equipped" }, { key = "bank", label = "Personal bank" },
+        { key = "shared", label = ML.InventoryBankName() },
+    }, function() return view.storage end, function(key)
+        view.storage = key
+        ResetList()
+    end)
+    view.storageButton:SetPoint("TOPRIGHT", -26, -251)
     view.gold = CreateFrame("Button", nil, page, "BackdropTemplate")
     view.gold:SetSize(157, 27)
-    view.gold:SetPoint("TOPRIGHT", -26, -197)
+    view.gold:SetPoint("TOPRIGHT", -26, -171)
     view.gold:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8X8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -304,7 +435,7 @@ function ML.BuildInventoryView(parent, ui)
     tooltipLabel:SetPoint("LEFT", tooltip, "RIGHT", 4, 0)
     tooltipLabel:SetText("Show inventory counts on item tooltips")
 
-    view.items = ScrollList(list, -44, 350, 278, 37, function(content, width)
+    view.items = ScrollList(list, -44, 350, 225, 37, function(content, width)
         local row = CreateFrame("Button", nil, content)
         row:SetSize(width, 36)
         local background = row:CreateTexture(nil, "BACKGROUND")
@@ -342,7 +473,7 @@ function ML.BuildInventoryView(parent, ui)
         row.quantity:SetText(entry.count)
         row.shade:SetShown(entry.id == view.selected and not view.showGold)
     end)
-    view.locations = ScrollList(detail, -62, 379, 236, 45, function(content, width)
+    view.locations = ScrollList(detail, -62, 379, 181, 45, function(content, width)
         local row = CreateFrame("Button", nil, content)
         row:SetSize(width, 42)
         local rule = row:CreateTexture(nil, "BORDER")
@@ -415,15 +546,6 @@ function ML.BuildInventoryView(parent, ui)
         end
         if #owners > 12 then root:SetScrollMode(300) end
     end)
-    view.types:SetupMenu(function(_, root)
-        for i, filter in ipairs(filters) do
-            root:CreateRadio(filter.label, function(key) return view.filter == key end, function(key)
-                view.filter = key
-                ResetList()
-            end, i)
-        end
-    end)
-
     refresh = function()
         local characters, shared = ML.InventoryCharacters()
         local available, count, banks, unknown = { shared = true }, 0, 0, false
@@ -442,28 +564,64 @@ function ML.BuildInventoryView(parent, ui)
             view.owners:GenerateMenu()
         end
         local query = view.search:GetText():match("^%s*(.-)%s*$"):lower()
-        local numeric = query:match("^#?(%d+)$")
-        local classes = filters[view.filter].classes
+        local numeric = tonumber(query:match("^#?(%d+)$"))
+        local gearActive = view.category == "gear"
+        local context = gearActive and view.gear or view.category
+        local detailLabel = detailLabels[context]
+        local activeDetail = view.detailSelections[context]
+        local detailOptions = {}
         local entries, selected = {}, nil
         for id, item in pairs(ML.InventoryIndex()) do
-            if not numeric or id == tonumber(numeric) then
-                local name, link, icon, class, rarity = ItemDetails(item)
-                if (not classes or classes[class]) and (numeric or name:lower():find(query, 1, true)) then
-                    local locations, count = {}, 0
-                    for _, location in ipairs(item.locations) do
-                        if available[location.owner] and (not view.owner or view.owner == location.owner) then
-                            locations[#locations + 1] = location
-                            count = count + location.count
+            if detailLabel or not numeric or id == numeric then
+                local name, info = ItemDetails(item)
+                local category = professionSlots[info.slot] and "gear" or classCategory[info.class] or "other"
+                if view.category == "all" or (view.category == category and
+                    (not gearActive or view.gear == "all" or view.gear == GearGroup(info))) then
+                    local detailKey, label
+                    if detailLabel then detailKey, label = ItemDetailChoice(context, info) end
+                    if detailKey then detailOptions[detailKey] = label end
+                    if (not activeDetail or detailKey == activeDetail.key) and
+                        (numeric and id == numeric or not numeric and name:lower():find(query, 1, true)) then
+                        local locations, count = {}, 0
+                        for _, location in ipairs(item.locations) do
+                            if available[location.owner] and (not view.owner or view.owner == location.owner)
+                                and (view.storage == "all" or view.storage == location.kind) then
+                                locations[#locations + 1] = location
+                                count = count + location.count
+                            end
                         end
-                    end
-                    if count > 0 then
-                        local entry = { id = id, name = name, link = link, icon = icon, rarity = rarity, count = count, locations = locations }
-                        entries[#entries + 1] = entry
-                        if id == view.selected then selected = entry end
+                        if count > 0 then
+                            local entry = { id = id, name = name, link = item.link or info.link, icon = item.icon or info.icon,
+                                rarity = info.quality or item.quality, count = count, locations = locations }
+                            entries[#entries + 1] = entry
+                            if id == view.selected then selected = entry end
+                        end
                     end
                 end
             end
         end
+        MarkFilterTabs(view.categoryTabs, view.category)
+        MarkFilterTabs(view.gearTabs, view.gear)
+        for _, tab in pairs(view.gearTabs) do tab:SetShown(gearActive) end
+        view.detailButton:SetShown(detailLabel ~= nil)
+        if detailLabel then
+            if activeDetail and not detailOptions[activeDetail.key] then detailOptions[activeDetail.key] = activeDetail.label end
+            local choices = {}
+            for key, label in pairs(detailOptions) do choices[#choices + 1] = { key = key, label = label } end
+            table.sort(choices, function(a, b)
+                if a.label == b.label then return a.key < b.key end
+                return a.label < b.label
+            end)
+            table.insert(choices, 1, { key = "all", label = detailLabel })
+            view.detailChoices = choices
+            view.detailButton:SetEnabled(#choices > 1)
+            view.detailButton:OverrideText(activeDetail and activeDetail.label or detailLabel)
+            if context ~= view.detailContext then
+                view.detailButton:ClearAllPoints()
+                view.detailButton:SetPoint("TOPLEFT", gearActive and 372 or 26, -251)
+            end
+        end
+        view.detailContext = context
         table.sort(entries, ItemNameBefore)
         if not selected then
             selected = entries[1]
@@ -472,7 +630,8 @@ function ML.BuildInventoryView(parent, ui)
         end
         view.items:SetEntries(entries)
         view.empty:SetShown(#entries == 0)
-        view.empty:SetText(view.allFactions and "No matching items in the recorded inventory." or
+        local scoped = query ~= "" or view.owner or view.category ~= "all" or view.storage ~= "all"
+        view.empty:SetText((scoped or view.allFactions) and "No recorded items match these filters." or
             "No matching items for your faction and shared storage. Choose All factions to check other characters.")
         local locations = selected and selected.locations or {}
         table.sort(locations, function(a, b)
@@ -509,7 +668,8 @@ function ML.BuildInventoryView(parent, ui)
         view.search:ClearFocus()
         view.factions:CloseMenu()
         view.owners:CloseMenu()
-        view.types:CloseMenu()
+        view.detailButton:CloseMenu()
+        view.storageButton:CloseMenu()
     end)
     page:RegisterEvent("ITEM_DATA_LOAD_RESULT")
     page:RegisterEvent("GET_ITEM_INFO_RECEIVED")
