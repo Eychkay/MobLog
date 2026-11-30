@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 local page, search, heading, explanation, empty, areaButton, rarityButton
 local Text, Panel, Button, left, right, selected
 local rarity, area = "all", "all"
@@ -85,8 +86,7 @@ local function Draw(state)
             local header=state.headers[usedHeaders]
             if not header then
                 header=CreateFrame("Button",nil,state.content,"BackdropTemplate")
-                header:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
-                header:SetBackdropColor(0.11,0.09,0.06,1)
+                Style.Row(header,true)
                 header.label=Text(header,12,{0.92,0.76,0.45})
                 header.label:SetPoint("LEFT",8,0); header.label:SetHeight(18); header.label:SetWordWrap(false)
                 header:SetScript("OnClick",function(self)
@@ -114,8 +114,7 @@ local function Draw(state)
             local row=state.rows[used]
             if not row then
                 row=CreateFrame("Button",nil,state.content,"BackdropTemplate")
-                row:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
-                row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight","ADD")
+                Style.Row(row)
                 row.icon=row:CreateTexture(nil,"ARTWORK"); row.icon:SetPoint("LEFT",8,0); row.icon:SetSize(30,30)
                 row.title=Text(row,13); row.title:SetPoint("TOPLEFT",50,-8); row.title:SetHeight(18); row.title:SetWordWrap(false)
                 row.subtitle=Text(row,10); row.subtitle:SetPoint("TOPLEFT",50,-32); row.subtitle:SetHeight(14); row.subtitle:SetWordWrap(false)
@@ -377,17 +376,22 @@ function ML.BuildItemBrowser(parent,ui)
         scroll:HookScript("OnVerticalScroll",function() Draw(state) end)
         return state
     end
-    left=List(page,26,-273,344,263,function(row,entry)
+    local listPaper=Panel(page); listPaper:SetPoint("TOPLEFT",26,-273); listPaper:SetSize(380,263)
+    Style.Parchment(listPaper,5)
+    left=List(listPaper,9,-9,344,245,function(row,entry)
         local item=entry.item; ML.LoadCatalogItem(item,search:GetText()=="" and rarity=="all"); row.catalogItem=item
         row.icon:SetTexture(item.icon or 134400); row.title:SetText(ItemLabel(item))
         row.subtitle:SetText(item.quantity>0 and string.format("%d items · %d observed sources",item.quantity,#item.sources)
             or (item.gathered and (item.gathered.quantity .. " items observed while gathering")
             or (item.sharedDrops or item.sharedGathers) and "Imported source" or "Not observed · no drops recorded"))
-        row:SetBackdropColor(item.id==selected and 0.16 or 0.065,item.id==selected and 0.12 or 0.055,0.04,1)
+        Style.SelectRow(row,item.id==selected)
     end,function(entry) if selected~=entry.item.id then ML.PushView() end; selected=entry.item.id; right.scroll:SetVerticalScroll(0); ML.RefreshItems() end)
     local panel=Panel(page); panel:SetPoint("TOPLEFT",410,-195); panel:SetSize(462,388)
-    heading=Text(panel,17,{0.92,0.76,0.45}); heading:SetPoint("TOPLEFT",14,-15); heading:SetSize(430,24); heading:SetWordWrap(false)
-    explanation=Text(panel,11); explanation:SetPoint("TOPLEFT",14,-51); explanation:SetSize(430,36)
+    Style.Parchment(panel,5)
+    local titlePlate=Panel(panel); titlePlate:SetPoint("TOPLEFT",10,-10); titlePlate:SetSize(442,34)
+    Style.Trim(titlePlate,12)
+    heading=Text(titlePlate,17,Style.gold); heading:SetPoint("LEFT",9,0); heading:SetSize(424,24); heading:SetWordWrap(false)
+    explanation=Style.Ink(Text(panel,11),Style.muted); explanation:SetPoint("TOPLEFT",14,-51); explanation:SetSize(430,36)
     inventoryButton=Button(panel,"In inventory: 0",151,function() ML.OpenInventoryItem(selected) end)
     inventoryButton:SetPoint("TOPLEFT",13,-92); inventoryButton:SetHeight(24)
     local share=Button(panel,"Share finds",100,function() if selected then ML.OpenSharing("export",{item=selected}) end end)
@@ -406,7 +410,7 @@ function ML.BuildItemBrowser(parent,ui)
             else
                 row.subtitle:SetText(string.format("%s · %.1f / %.1f · %d observed", point.zone, point.x * 100, point.y * 100, point.quantity))
             end
-            row:SetBackdropColor(0.075,0.06,0.04,1)
+            Style.SelectRow(row,false)
             return
         end
         local source=entry.source
@@ -416,7 +420,7 @@ function ML.BuildItemBrowser(parent,ui)
         if entry.report then
             row.title:SetText(mob and mob.name or entry.report.npcName or ("NPC #"..entry.npc))
             row.subtitle:SetText("Reported loot source · imported")
-            row:SetBackdropColor(0.035,0.055,0.075,1)
+            row:SetBackdropColor(0.055,0.095,0.12,1)
             return
         end
         if not row.portrait then row.portrait=ML.CreateMobPortrait(row,30); row.portrait:SetPoint("LEFT",8,0) end
@@ -424,13 +428,13 @@ function ML.BuildItemBrowser(parent,ui)
         row.title:SetText(mob.name)
         if source then row.subtitle:SetText(string.format("%.1f %% · %d / %d mobs · %d items",ML.DropRate(mob,source.drop),source.drop.corpses,mob.count,source.drop.quantity))
         else row.subtitle:SetText("Not observed · availability may depend on difficulty or conditions") end
-        row:SetBackdropColor(0.075,0.06,0.04,1)
+        Style.SelectRow(row,false)
     end,function(entry)
         if entry.gatherPoint then ML.OpenLocation(entry.gatherPoint); return end
         local id=entry.source and entry.source.mob.id or entry.npc
         ML.OpenMob(id)
     end)
-    empty=Text(page,13); empty:SetPoint("TOPLEFT",36,-279); empty:SetWidth(310)
+    empty=Style.Ink(Text(listPaper,13)); empty:SetPoint("TOPLEFT",14,-14); empty:SetWidth(318)
     ML.BuildFooterNote(page,Text,"Personal drop samples; bag receipt is not verified.\nPossible sources may be incomplete or conditional. Hover for details.",
         "Not observed drops are items without a drop recorded by MobLog; bag receipt is not verified.\nPossible sources may be incomplete or conditional. Percentages use your observations only.")
     searchStatus=Text(page,10); searchStatus:SetPoint("TOPLEFT",28,-540); searchStatus:SetSize(344,32)

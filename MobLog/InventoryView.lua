@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 
 local view, refresh
 local metadata = {}
@@ -28,8 +29,7 @@ local detailLabels = {
     weapons = "All weapon types", armor = "All armor slots", accessories = "All accessory slots",
     consumables = "All consumables", materials = "All materials", recipes = "All professions",
 }
-local ink = { 0.24, 0.14, 0.07 }
-local muted = { 0.34, 0.21, 0.10 }
+local ink, muted = Style.ink, Style.muted
 local itemInk = { 1, 1, 1 }
 local itemCountInk = { 0.94, 0.85, 0.67 }
 
@@ -40,10 +40,9 @@ local function OwnerName(owner)
 end
 
 local function InventoryText(ui, parent, size, x, y, width, height, color)
-    local text = ui.Text(parent, size, color or ink)
+    local text = Style.Ink(ui.Text(parent, size), color)
     text:SetPoint("TOPLEFT", x, y)
     text:SetSize(width, height)
-    text:SetShadowColor(0, 0, 0, 0)
     text:SetWordWrap(false)
     return text
 end
@@ -52,14 +51,7 @@ local function Paper(parent, x, width)
     local leaf = CreateFrame("Frame", nil, parent)
     leaf:SetPoint("TOPLEFT", x, -291)
     leaf:SetSize(width, 284)
-    local texture = leaf:CreateTexture(nil, "BACKGROUND")
-    texture:SetAllPoints()
-    if C_Texture and C_Texture.GetAtlasInfo("QuestBG-Parchment") then
-        texture:SetAtlas("QuestBG-Parchment")
-    else
-        texture:SetTexture("Interface\\QuestFrame\\QuestBG")
-    end
-    texture:SetVertexColor(0.97, 0.93, 0.84)
+    Style.Parchment(leaf)
     return leaf
 end
 

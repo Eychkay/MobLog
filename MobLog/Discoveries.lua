@@ -1,12 +1,21 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 local collectionGoals={25,100,250,500,1000,2500,5000,7500,10000,15000,20000,30000,40000,50000}
 local creatureGoals={1,3,5,10,20,25,50,75,100,150,250,500,750,1000,1500,2000,2500,3500,5000}
 local encounterGoals=ML.IsForever and {1,3,5,10,25,50,100,150,250} or {1,5,10,25,50,100,250,500,1000}
 local population=ML.DiscoveryPopulations[ML.IsForever and "forever" or "retail"]
 local killGoals={25,100,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000,2500000}
 local typeKillGoals={25,100,500,1000,2500,5000,10000,25000,50000,100000}
+local lootGoals=ML.IsForever and {1,10,25,50,100,250,500,750}
+    or {1,10,25,50,100,250,500,1000,2500,5000,7500,10000,15000}
+local itemGoals=ML.IsForever and {1,10,25,50,100,250,500,750,1000} or lootGoals
+local gatheredGoals=ML.IsForever and {1,5,10,20,35,50} or {1,5,10,20,35,50,75,100}
+local treasureGoals=ML.IsForever and {1,5,10,25,50,100,150}
+    or {1,5,10,25,50,100,250,500,1000}
+local harvestGoals={10,25,100,250,500,1000,2500,5000,10000,25000}
+local gatheringKeys={ore="items:ore",herb="items:herb",fish="items:fish"}
 local series = {
     {key="all", name="The first pages", subject="creatures", goals=collectionGoals, category="collection", icon="INV_Misc_Book_09"},
     {key=1, name="On quiet paws", subject="beasts", en="Beast", de="Wildtier", icon="Ability_Hunter_Pet_Wolf"},
@@ -29,34 +38,67 @@ local series = {
     {key="kills", name="Veteran of the hunt", goals=killGoals, category="combat", kills=true, icon="Ability_Warrior_SavageBlow"},
 }
 ML.DiscoveryBadges = {}
-local definitions, activeKeys = {}, {}
+local definitions, activeKeys, badgesByFamily = {}, {}, {}
 local function AddBadge(family,goal,tier,legacy)
+    local description=family.description and family.description:format(goal,goal==1 and "item" or "items")
+        or (family.kills and string.format("Record %d kills%s",goal,family.subject and (" of "..family.subject) or "")
+        or string.format("%s %d different %s",family.verb or "Discover",goal,family.subject))
     local badge={
         key=tostring(family.key)..":"..goal, family=family.key, goal=goal,
         name=family.name, tier=tier, icon="Interface\\Icons\\"..family.icon,
         category=family.category or "types", legacy=legacy,
-        description=family.kills and string.format("Record %d kills%s",goal,family.subject and (" of "..family.subject) or "")
-            or string.format("%s %d different %s",family.verb or "Discover",goal,family.subject),
+        description=description,
     }
     ML.DiscoveryBadges[#ML.DiscoveryBadges+1]=badge
     activeKeys[badge.key]=true
+    local badges=badgesByFamily[family.key]
+    badges[#badges+1]=badge
 end
-local function AddSeries(family)
+local function AddSeries(family,limit)
     definitions[tostring(family.key)]=family
-    -- Catalog populations bound distinct-NPC goals, never repeated kills.
-    -- The 20 percent margin is a balancing choice, not proof of accessibility.
-    local limit=math.floor((population[family.key] or population.all)*0.8)
+    badgesByFamily[family.key]={}
     for tier,goal in ipairs(family.goals or creatureGoals) do
-        if family.kills or goal<=limit then AddBadge(family,goal,tier) end
+        if not limit or goal<=limit then AddBadge(family,goal,tier) end
     end
 end
-for _, family in ipairs(series) do AddSeries(family) end
+local function NPCGoalLimit(key)
+    -- The margin balances distinct goals against catalog counts, which do not establish availability.
+    return math.floor((population[key] or population.all)*0.8)
+end
+for _, family in ipairs(series) do AddSeries(family,not family.kills and NPCGoalLimit(family.key) or nil) end
 for _, family in ipairs(series) do
     if family.en then
         AddSeries({key="kills:"..family.key,name="Hunt: "..family.subject,subject=family.subject,
             goals=typeKillGoals,category="combat",kills=true,icon=family.icon})
     end
 end
+
+AddSeries({key="kills:rare",name="Rare quarry",subject="rare creatures",verb="Record kills of",
+    goals=encounterGoals,category="combat",icon="INV_Misc_Eye_01"},NPCGoalLimit("rare"))
+AddSeries({key="kills:elite",name="Against the odds",subject="elite creatures",verb="Record kills of",
+    goals=creatureGoals,category="combat",icon="INV_Shield_06"},NPCGoalLimit("elite"))
+AddSeries({key="kills:boss",name="Legends laid low",subject="bosses",verb="Record kills of",
+    goals=encounterGoals,category="combat",icon="INV_Misc_Head_Dragon_01"},NPCGoalLimit("boss"))
+
+local itemSeries = {
+    {key="items:all",name="The collector's satchel",description="Record %d different %s from loot or gathering",
+        goals=itemGoals,category="items",icon="INV_Misc_Bag_08"},
+    {key="items:drop",name="Spoils of adventure",description="Record %d different %s in creature loot",
+        goals=lootGoals,category="items",icon="INV_Misc_Coin_02"},
+    {key="items:treasure",name="Treasures worth keeping",description="Record %d different Rare, Epic, or Legendary %s",
+        goals=treasureGoals,category="items",icon="INV_Misc_Gem_01"},
+    {key="items:drop-volume",name="Bags full of spoils",description="Record %d %s in creature loot",
+        goals={25,100,500,1000,2500,5000,10000,25000,50000,100000},category="items",icon="INV_Box_02"},
+    {key="items:gather",name="A gatherer's journal",description="Record %d different %s from gathering or fishing",
+        goals=gatheredGoals,category="gathering",icon="INV_Misc_Book_09"},
+    {key=gatheringKeys.ore,name="Deep in the veins",description="Record %d %s from mining",
+        goals=harvestGoals,category="gathering",icon="INV_Ore_Copper_01"},
+    {key=gatheringKeys.herb,name="Herbs and hedgerows",description="Record %d %s from herbalism",
+        goals=harvestGoals,category="gathering",icon="INV_Misc_Herb_01"},
+    {key=gatheringKeys.fish,name="Hook, line and sinker",description="Record %d %s from fishing",
+        goals=harvestGoals,category="gathering",icon="INV_Fishingpole_02"},
+}
+for _, family in ipairs(itemSeries) do AddSeries(family) end
 
 -- Resolve localized client labels; never infer an encounter from the catalog.
 local typeCache = {}
@@ -76,7 +118,7 @@ function ML.DiscoveryCreatureType(label)
     typeCache[label]=false
 end
 
-local counts, indexed, historical
+local counts, indexed, historical, recordedItems
 local function Personal(mob)
     return mob and not mob.provisional and ((mob.count or 0)>0 or (mob.sightings or 0)>0 or mob.lastSeen~=nil)
 end
@@ -88,32 +130,66 @@ local function Metrics(mob)
     if mob.classification=="rare" or mob.classification=="rareelite" then result.rare=1 end
     if mob.classification=="elite" or mob.classification=="rareelite" then result.elite=1 end
     if mob.boss or mob.classification=="worldboss" then result.boss=1 end
+    if result.defeated then
+        result["kills:rare"], result["kills:elite"], result["kills:boss"]=result.rare,result.elite,result.boss
+    end
     -- Manual attitude overrides must not manufacture encounter achievements.
     local reaction=mob.observedReaction or (not mob.reactionOverride and mob.reaction)
     if reaction=="friendly" or reaction=="neutral" or reaction=="hostile" then result[reaction]=1 end
     return result
 end
-local function Award(mob, inherited, liveKill)
-    for _, badge in ipairs(ML.DiscoveryBadges) do
-        if (counts[badge.family] or 0)>=badge.goal and not ML.db.discoveryAchievements[badge.key] then
-            local isKill=badge.family=="kills" or badge.family=="defeated"
-                or (type(badge.family)=="string" and badge.family:match("^kills:"))
-            local historicalAward=inherited and not (liveKill and isKill)
-            local earned = {historical=historicalAward or nil}
-            if not historicalAward then
-                earned.date=time(); earned.npc=mob.id
+local function AwardFamily(key, npc, itemID, itemName)
+    local progress=counts[key] or 0
+    local live=npc or itemID
+    for _, badge in ipairs(badgesByFamily[key]) do
+        if progress>=badge.goal and not ML.db.discoveryAchievements[badge.key] then
+            local earned = {historical=not live or nil}
+            if live then
+                earned.date=time(); earned.npc=npc; earned.item=itemID; earned.itemName=itemName
                 earned.character=ML.UpdateCharacter and ML.UpdateCharacter() or nil
             end
             ML.db.discoveryAchievements[badge.key]=earned
-            if not historicalAward and ML.db.options.discoveryNotifications~=false and ML.ShowDiscoveryUnlock then
+            if live and ML.db.options.discoveryNotifications~=false and ML.ShowDiscoveryUnlock then
                 ML.ShowDiscoveryUnlock(badge)
             end
         end
     end
 end
 
+local function CreditItem(key, amount, liveID, itemName)
+    counts[key]=(counts[key] or 0)+amount
+    if liveID then AwardFamily(key,nil,liveID,itemName) end
+end
+
+local function CountItem(id, item, source, quantity, kind, live)
+    if type(id)~="number" or id<=0 or type(quantity)~="number" or quantity<0 then return end
+    local liveID=live and id or nil
+    local record=recordedItems[id]
+    if quantity==0 and (not live or not record or not record[source]) then return end
+    if not record then
+        record={}; recordedItems[id]=record
+        CreditItem("items:all",1,liveID,item.name)
+    end
+    if not record[source] then
+        record[source]=true
+        CreditItem("items:"..source,1,liveID,item.name)
+    end
+    local quality=item.quality
+    if not record.treasure and type(quality)=="number" and quality>=3 and quality<=5 then
+        record.treasure=true
+        CreditItem("items:treasure",1,liveID,item.name)
+    end
+    local volume=source=="drop" and "items:drop-volume" or gatheringKeys[kind]
+    if volume and quantity>0 then CreditItem(volume,quantity,liveID,item.name) end
+end
+
+function ML.DiscoveryItemRecorded(id, item, quantity, kind)
+    if not counts then return end
+    CountItem(id,item,kind and "gather" or "drop",quantity,kind,true)
+end
+
 function ML.InitializeDiscoveries()
-    counts, indexed, historical = {all=0}, {}, {}
+    counts, indexed, historical, recordedItems = {}, {}, {}, {}
     ML.db.discoveryAchievements=ML.db.discoveryAchievements or {}
     for id, mob in pairs(ML.db.mobs) do
         historical[id]=true
@@ -121,6 +197,14 @@ function ML.InitializeDiscoveries()
             local metrics=Metrics(mob)
             indexed[id]=metrics
             for key,value in pairs(metrics) do counts[key]=(counts[key] or 0)+value end
+        end
+        for itemID, item in pairs(mob.items or {}) do CountItem(itemID,item,"drop",item.quantity) end
+    end
+    for itemID, item in pairs(ML.db.gatheredItems or {}) do
+        CountItem(itemID,item,"gather",item.quantity)
+        for _, source in pairs(item.sources or {}) do
+            local key=gatheringKeys[source.kind]
+            if key and type(source.quantity)=="number" and source.quantity>0 then CreditItem(key,source.quantity) end
         end
     end
     -- Preserve earned goals removed by the new client-specific balancing.
@@ -132,7 +216,7 @@ function ML.InitializeDiscoveries()
             if family and goal and goal>0 then AddBadge(family,goal,0,true) end
         end
     end
-    Award(nil, true)
+    for key in pairs(badgesByFamily) do AwardFamily(key) end
 end
 
 -- Update only one NPC's contribution, even when the window is closed.
@@ -150,7 +234,12 @@ function ML.DiscoveryChanged(mob, liveKill)
     end
     indexed[mob.id]=current
     if not changed then return end
-    Award(mob, historical[mob.id]==true, liveKill==true)
+    for key,value in pairs(current) do
+        if value>(previous[key] or 0) then
+            local live=not historical[mob.id] or (liveKill and definitions[tostring(key)].category=="combat")
+            AwardFamily(key,live and mob.id or nil)
+        end
+    end
     if ML.RefreshDiscoveries then ML.RefreshDiscoveries() end
 end
 
@@ -172,20 +261,16 @@ local function AchievementPanel(frame)
         edgeSize=16,insets={left=5,right=5,top=5,bottom=5}})
     frame:SetBackdropColor(0.20,0.18,0.15,1)
     frame:SetBackdropBorderColor(0.64,0.49,0.25,1)
-    frame.paper=frame:CreateTexture(nil,"BACKGROUND",nil,1)
-    if C_Texture and C_Texture.GetAtlasInfo("QuestBG-Parchment") then
-        frame.paper:SetAtlas("QuestBG-Parchment")
-    else
-        frame.paper:SetTexture("Interface\\QuestFrame\\QuestBG")
-        frame.paper:SetTexCoord(0.05,0.45,0.05,0.45)
-    end
-    frame.paper:SetPoint("TOPLEFT",5,-5); frame.paper:SetPoint("BOTTOMRIGHT",-5,5)
-    frame.paper:SetVertexColor(0.97,0.93,0.84)
+    frame.paper=Style.Parchment(frame,5)
 end
 local function CloseFilterMenus()
     statusButton:CloseMenu(); categoryButton:CloseMenu()
 end
-local categories={{key="all",label="All categories"},{key="collection",label="Collection"},{key="types",label="Creature types"},{key="encounters",label="Encounters"},{key="combat",label="Combat"}}
+local categories={
+    {key="all",label="All categories"},{key="collection",label="Collection"},{key="types",label="Creature types"},
+    {key="encounters",label="Encounters"},{key="combat",label="Combat"},
+    {key="items",label="Items & loot"},{key="gathering",label="Gathering & fishing"},
+}
 local statuses={{key="all",label="All seals"},{key="pending",label="In progress"},{key="earned",label="Earned"}}
 local function ChoiceLabel(choices,key)
     for _,choice in ipairs(choices) do if choice.key==key then return choice.label end end
@@ -207,12 +292,12 @@ function ML.RefreshDiscoveries()
     local earnedCount, upcoming, visible, nextByFamily=0, {}, {}, {}
     for _,badge in ipairs(ML.DiscoveryBadges) do
         local count,earned=ML.DiscoveryProgress(badge)
+        local matchesCategory=categoryFilter=="all" or categoryFilter==badge.category
         if earned then earnedCount=earnedCount+1
-        elseif not nextByFamily[badge.family] then
+        elseif matchesCategory and not nextByFamily[badge.family] then
             upcoming[#upcoming+1]={badge=badge,count=count}; nextByFamily[badge.family]=true
         end
-        if (categoryFilter=="all" or categoryFilter==badge.category)
-            and (statusFilter=="all" or (statusFilter=="earned")==not not earned) then
+        if matchesCategory and (statusFilter=="all" or (statusFilter=="earned")==not not earned) then
             visible[#visible+1]=badge
         end
     end
@@ -246,7 +331,8 @@ function ML.RefreshDiscoveries()
             if earned then
                 local text=earned.historical and "From previous records" or ("Earned "..date("%Y-%m-%d",earned.date))
                 local mob=earned.npc and ML.db.mobs[earned.npc]
-                if mob then text=text.." · "..mob.name end
+                local name=mob and mob.name or (earned.item and (earned.itemName or "Item #"..earned.item))
+                if name then text=text.." · "..name end
                 card.status:SetText(text)
             else card.status:SetText("In progress") end
         end
@@ -262,7 +348,7 @@ function ML.RefreshDiscoveries()
         lines[#lines+1]=entry.badge.name.." ("..entry.count.."/"..entry.badge.goal..")"
     end
     heading:SetText(string.format("Your discoveries · %d / %d seals earned",earnedCount,#ML.DiscoveryBadges))
-    nextGoals:SetText(#lines>0 and ("Next goals: "..table.concat(lines," · ")) or "Every seal earned. Your journal keeps growing!")
+    nextGoals:SetText(#lines>0 and ("Next goals: "..table.concat(lines," · ")) or "Every seal in this view is earned.")
 end
 
 function ML.BuildDiscoveries(parent,ui)
@@ -336,22 +422,31 @@ function ML.BuildDiscoveries(parent,ui)
         card.highlight:Hide()
         card:EnableMouse(true)
         card:SetScript("OnMouseUp",function(self,button)
-            if button=="LeftButton" and self.earned and self.earned.npc then ML.ShowMob(self.earned.npc) end
+            if button~="LeftButton" or not self.earned then return end
+            if self.earned.npc then ML.ShowMob(self.earned.npc)
+            elseif self.earned.item then ML.OpenItem(self.earned.item) end
         end)
         card:SetScript("OnEnter",function(self)
             self.highlight:Show()
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT"); GameTooltip:SetText(self.title:GetText(),1,0.82,0.38)
             GameTooltip:AddLine(self.description:GetText(),0.90,0.86,0.74,true)
-            if not self.earned or not self.earned.character then GameTooltip:Show(); return end
-            local name=ML.CharacterName and ML.CharacterName(self.earned.character) or self.earned.character
-            GameTooltip:AddLine("Earned by "..name)
-            GameTooltip:AddLine("Click to open the completing encounter.",1,0.85,0.6); GameTooltip:Show()
+            local earned=self.earned
+            if earned and earned.character then
+                local name=ML.CharacterName and ML.CharacterName(earned.character) or earned.character
+                GameTooltip:AddLine("Earned by "..name)
+            end
+            if earned and earned.npc then
+                GameTooltip:AddLine("Click to open the completing encounter.",1,0.85,0.6)
+            elseif earned and earned.item then
+                GameTooltip:AddLine("Click to open the completing item in the catalog.",1,0.85,0.6)
+            end
+            GameTooltip:Show()
         end)
         card:SetScript("OnLeave",function(self) self.highlight:Hide(); GameTooltip:Hide() end)
         cards[i]=card
     end
-    ML.BuildFooterNote(page,ui.Text,"Personal records only. Discovery seals count different NPC IDs.\nCombat seals count recorded kills; readable details are required.",
-        "Distinct-NPC goals use this client's catalog counts with a 20 percent balancing margin, not a complete availability checklist.\nBoss and attitude populations are incomplete; those series use broader client-scaled goals. Catalog entries alone never count.")
+    ML.BuildFooterNote(page,ui.Text,"Personal records only. Seals track creatures, combat, loot, and gathering.\nHover for details on how finds count.",
+        "Distinct creature goals count NPC IDs. Combat goals use recorded kills. Distinct item goals count item IDs. Loot seals use observed creature drops, and gathering seals use personal mining, herbalism, and fishing records.")
     page:SetScript("OnShow",function()
         notifications:SetChecked(ML.db.options.discoveryNotifications~=false); ML.RefreshDiscoveries()
     end)

@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 local tracker, scrollIndex, dirty, scheduled = nil, 1, false, false
 local rows, targets = {}, {}
 local perPage = 6
@@ -53,10 +54,7 @@ end
 local function Build()
     tracker = CreateFrame("Frame", "MobLogHuntTracker", UIParent, "BackdropTemplate")
     tracker:SetSize(260, 80); tracker:SetFrameStrata("MEDIUM"); tracker:SetClampedToScreen(true)
-    tracker:SetBackdrop({bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 12,
-        insets = {left = 3, right = 3, top = 3, bottom = 3}})
-    tracker:SetBackdropColor(0.12, 0.10, 0.07, 0.95); tracker:SetBackdropBorderColor(0.64, 0.52, 0.34, 1)
+    Style.Trim(tracker, 14)
     local position = ML.db.options.huntTrackerPosition
     if type(position) == "table" and type(position.x) == "number" and type(position.y) == "number" then
         tracker:SetPoint("CENTER", UIParent, "BOTTOMLEFT", position.x * UIParent:GetWidth(), position.y * UIParent:GetHeight())
@@ -64,7 +62,8 @@ local function Build()
     tracker:SetMovable(true)
     local header = CreateFrame("Frame", nil, tracker)
     header:SetPoint("TOPLEFT", 8, -5); header:SetSize(192, 26); header:EnableMouse(true); header:RegisterForDrag("LeftButton")
-    local title = Text(header, 12); title:SetPoint("LEFT", 3, 0); title:SetText("|cffeac273HUNT TARGETS|r")
+    Style.Parchment(header)
+    local title = Style.Ink(Text(header, 12)); title:SetPoint("LEFT", 9, 0); title:SetText("Hunt targets")
     header:SetScript("OnDragStart", function()
         if not ML.db.options.huntTrackerLocked then tracker:StartMoving() end
     end)
@@ -83,12 +82,12 @@ local function Build()
     end)
     Button("x", -7, function() ML.db.options.huntTracker = false; tracker:Hide() end)
     for i = 1, perPage do
-        local row = CreateFrame("Button", nil, tracker)
+        local row = CreateFrame("Button", nil, tracker, "BackdropTemplate")
         row:SetSize(240, 45); row:SetPoint("TOPLEFT", 10, -34 - (i - 1) * 48)
         row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-        row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-        row.name = Text(row, 12); row.name:SetPoint("TOPLEFT", 4, -2); row.name:SetSize(230, 16); row.name:SetWordWrap(false)
-        row.detail = Text(row, 10); row.detail:SetPoint("TOPLEFT", 4, -20); row.detail:SetSize(230, 13); row.detail:SetWordWrap(false)
+        Style.Row(row)
+        row.name = Text(row, 12); row.name:SetPoint("TOPLEFT", 7, -4); row.name:SetSize(226, 16); row.name:SetWordWrap(false)
+        row.detail = Text(row, 10); row.detail:SetPoint("TOPLEFT", 7, -21); row.detail:SetSize(226, 13); row.detail:SetWordWrap(false)
         local background = row:CreateTexture(nil, "BACKGROUND"); background:SetColorTexture(0.035, 0.03, 0.02, 1)
         background:SetPoint("BOTTOMLEFT", 4, 3); background:SetSize(230, 3)
         row.progress = row:CreateTexture(nil, "ARTWORK"); row.progress:SetTexture("Interface\\Buttons\\WHITE8X8")

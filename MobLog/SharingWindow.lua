@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 local S, T = ML.Share, ML.FindTransfer
 local frame, mode, records, selection, visible, groups, folded
 local batch, packageName, skipped, confirm, previewed
@@ -12,11 +13,11 @@ local tabs = {{"export","Send finds"},{"transfers","Transfers"},{"manage","Impor
 local rowHeight, viewHeight = 26, 232
 local Rebuild, SetMode
 
-local function Text(parent,font,x,y)
+local function Text(parent,font,x,y,dark)
     local label=parent:CreateFontString(nil,"OVERLAY",font)
     label:SetPoint("TOPLEFT",x,y)
     label:SetJustifyH("LEFT")
-    return label
+    return dark and label or Style.Ink(label)
 end
 
 local function Button(parent,name,width,x,y,callback)
@@ -87,9 +88,13 @@ local function Draw()
                 for _,entry in ipairs(group) do if not selection[entry.r] then all=false; break end end
                 b.check:SetChecked(all)
                 b.label:SetText((folded[v.header] and "+  " or "−  ")..names[v.header].." ("..#group..")")
-                b.label:SetTextColor(1,0.82,0.40)
+                b.label:SetTextColor(unpack(Style.gold))
+                Style.SelectRow(b,all)
+                if not all then b:SetBackdropColor(unpack(Style.heading)) end
             else
-                b.check:SetChecked(selection[v.r]==true)
+                local chosen=selection[v.r]==true
+                b.check:SetChecked(chosen)
+                Style.SelectRow(b,chosen)
                 UpdateLabel(v, true)
                 b.label:SetText(v.label)
                 b.label:SetTextColor(0.91,0.88,0.82)
@@ -316,7 +321,7 @@ SetMode=function(key,context)
     frame.titleBox:ClearFocus()
     frame.target:ClearFocus()
     frame.resetting=nil
-    for k,b in pairs(frame.tabs) do b:SetEnabled(k~=mode) end
+    for k,b in pairs(frame.tabs) do b.selectedMark:SetShown(k==mode) end
     local recipient = ML.IsForever and "first and last name" or "character name"
     frame.hint:SetText(mode=="export" and ("Choose personal finds and enter the recipient's "..recipient..".") or mode=="import" and
         "Review the received finds and select what to import." or "Right-click a find to open it. Select finds to remove them.")
@@ -366,8 +371,8 @@ local function Build()
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart",frame.StartMoving)
     frame:SetScript("OnDragStop",frame.StopMovingOrSizing)
-    frame:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",edgeSize=24,insets={left=5,right=5,top=5,bottom=5}})
-    frame:SetBackdropColor(0.09,0.07,0.05,1)
+    Style.Trim(frame,16,{0.54,0.36,0.21,1})
+    Style.Parchment(frame,5)
     Text(frame,"GameFontNormalLarge",22,-18):SetText("Share finds")
     local close=CreateFrame("Button",nil,frame,"UIPanelCloseButton")
     close:SetPoint("TOPRIGHT",-3,-3)
@@ -375,7 +380,11 @@ local function Build()
     frame.tabs={}
     for i,tab in ipairs(tabs) do
         local key=tab[1]
-        frame.tabs[key]=Button(frame,tab[2],157,19+(i-1)*166,-46,function() SetMode(key) end)
+        local button=Button(frame,tab[2],157,19+(i-1)*166,-46,function()
+            if mode~=key then SetMode(key) end
+        end)
+        button.selectedMark=Style.TabMark(button)
+        frame.tabs[key]=button
     end
     frame.hint=Text(frame,"GameFontHighlight",23,-84)
     frame.targetLabel=Text(frame,"GameFontNormalSmall",23,-115)
@@ -423,13 +432,13 @@ local function Build()
     frame.rows={}
     visible={}
     for i=1,math.ceil(viewHeight/rowHeight)+1 do
-        local b=CreateFrame("Button",nil,frame.content)
-        b:SetSize(536,rowHeight)
-        b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight","ADD")
+        local b=CreateFrame("Button",nil,frame.content,"BackdropTemplate")
+        b:SetSize(536,rowHeight-2)
+        Style.Row(b)
         b.check=CreateFrame("CheckButton",nil,b,"UICheckButtonTemplate")
         b.check:SetPoint("LEFT"); b.check:SetSize(24,24)
-        b.label=Text(b,"GameFontHighlightSmall",29,-7)
-        b.label:SetPoint("TOPRIGHT",-7,-7); b.label:SetHeight(16); b.label:SetWordWrap(false)
+        b.label=Text(b,"GameFontHighlightSmall",29,-6,true)
+        b.label:SetPoint("TOPRIGHT",-7,-6); b.label:SetHeight(16); b.label:SetWordWrap(false)
         b:SetScript("OnEnter",function(self)
             local entry=self.value
             if not entry or not entry.r then return end
@@ -489,14 +498,22 @@ local function Build()
     panel:SetPoint("TOPLEFT",22,-103)
     panel:SetSize(566,372)
     frame.transfers=panel
-    Text(panel,"GameFontNormal",0,0):SetText("Incoming")
-    panel.incoming=Text(panel,"GameFontHighlight",0,-24)
-    panel.accept=Button(panel,"Accept",110,0,-65,T.Accept)
-    panel.review=Button(panel,"Review finds",110,0,-65,ReviewTransfer)
-    panel.cancelIncoming=Button(panel,"",105,120,-65,function() T.Cancel("incoming") end)
-    Text(panel,"GameFontNormal",0,-122):SetText("Outgoing")
-    panel.outgoing=Text(panel,"GameFontHighlight",0,-146)
-    panel.cancelOutgoing=Button(panel,"",105,0,-187,function() T.Cancel("outgoing") end)
+    local function TransferCard(name,y)
+        local card=CreateFrame("Frame",nil,panel,"BackdropTemplate")
+        card:SetPoint("TOPLEFT",0,y); card:SetSize(566,110)
+        Style.Trim(card,12)
+        Text(card,"GameFontNormal",12,-10,true):SetText(name)
+        local status=Text(card,"GameFontHighlight",12,-31,true)
+        status:SetWidth(542); status:SetJustifyV("TOP")
+        return card,status
+    end
+    local incoming,outgoing
+    incoming,panel.incoming=TransferCard("Incoming",0)
+    panel.accept=Button(incoming,"Accept",110,12,-74,T.Accept)
+    panel.review=Button(incoming,"Review finds",110,12,-74,ReviewTransfer)
+    panel.cancelIncoming=Button(incoming,"",105,132,-74,function() T.Cancel("incoming") end)
+    outgoing,panel.outgoing=TransferCard("Outgoing",-122)
+    panel.cancelOutgoing=Button(outgoing,"",105,12,-74,function() T.Cancel("outgoing") end)
     Text(panel,"GameFontHighlightSmall",0,-239):SetText("Transfers with more than 1,000 finds may take a while.")
     frame:SetScript("OnHide",function()
         FinishJob()

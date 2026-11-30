@@ -6,10 +6,10 @@ includes an optional bundled creature/loot catalog for discoveries still ahead.
 
 ## Install and open
 
-Copy **MobLog** and **MobLog_TrinityDB** from **MobLog-1.22.zip** into
+Copy **MobLog** and **MobLog_TrinityDB** from **MobLog-1.23.zip** into
 World of Warcraft/_retail_/Interface/AddOns/. Restart WoW after updating.
 For Forever, install **MobLog** and **MobLog_ForeverDB** from
-**MobLog-1.22-Forever.zip** into `_forever_/Interface/AddOns/`.
+**MobLog-1.23-Forever.zip** into `_forever_/Interface/AddOns/`.
 Use the package matching your client. Each package contains two addon folders. No external addon or library is
 needed. Personal records and preferences are preserved.
 
@@ -83,9 +83,9 @@ your selection, filters and scroll position.
 
 ## Discovery seals
 
-Discovery goals are selected automatically for the current client: 410 seals in
-Retail and 259 in Forever, across 29 series (plus any previously earned retired
-goals). Distinct-NPC goals use the matching catalog population with a 20 percent
+Discovery goals are selected automatically for the current client. Retail has
+530 seals and Forever has 359, across 40 series, plus previously earned retired
+goals. Distinct-NPC goals use the matching catalog population with a 20 percent
 balancing margin, rounded down to a supported milestone. This is not proof that
 every listed NPC is currently available. Retail uses the Trinity TDB1210.26091
 population; Forever uses the incomplete pinned ATT Camelot references.
@@ -113,8 +113,15 @@ blows. Each original NPC ID counts once for distinct discoveries, independently
 of visual grouping and kill ranks. Catalog-only entries, provisional placeholders
 and manual attitude overrides do not grant discovery credit.
 
-Use dropdown filters for collection, creature types, encounters or combat and
-for earned or in-progress seals. Fifty reusable cards are displayed per page.
+The **Combat** category includes separate goals for kills of distinct rares,
+elites, and bosses. **Items & loot** tracks different item IDs found through
+creature loot or gathering, as well as loot quantities and finds recorded as
+Rare, Epic, or Legendary. **Gathering & fishing** tracks different gathered items
+and quantities recorded from mining, herbalism, and fishing. Item goals use
+personal records of observed loot and gathering, across your characters.
+
+Use the category and status dropdowns to find earned or in-progress seals.
+Fifty cards are displayed per page.
 Previously earned goals retired by new limits remain visible as earlier goals;
 unearned retired goals disappear. Saved awards and their dates are preserved.
 
@@ -125,7 +132,8 @@ Regenerate the population snapshot after updating either catalog with
 Existing personal records are credited silently as "From previous records".
 Creature seals require a readable creature type; missing types can be filled by
 later encounters or readable metadata. Newly earned seals record the date,
-character and completing NPC. Click those seals to open the encounter.
+character and completing find. Click a newly earned seal to open the encounter
+or item that completed it.
 Discovery notifications can be disabled directly on the Discoveries page.
 
 ## Personal notes and map notes
@@ -237,4 +245,4 @@ The Forever catalog uses separate creature, loot and map references. Coverage is
 incomplete: some names and creature details require a personal encounter before
 the game can supply them. Instances remain loot-based only.
 
-[Current changelog](publishing/changelog-1.22.md) · [Current release notes](publishing/release-notes-1.22.md)
+[Current changelog](publishing/changelog-1.23.md) · [Current release notes](publishing/release-notes-1.23.md)

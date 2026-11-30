@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 local page, search, heading, summary, empty, areaList, mobList, selected
 local areas = {}
 local regionFilter, areaFilter = "all", nil
@@ -142,8 +143,7 @@ local function RenderList(state)
         if not row then
             row = CreateFrame("Button", nil, state.content, "BackdropTemplate")
             row:SetSize(state.width, state.stride - 4)
-            row:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8"})
-            row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+            Style.Row(row)
             row.title = state.Text(row, 13); row.title:SetPoint("TOPLEFT", 10, -9); row.title:SetSize(state.width - 20, 18); row.title:SetWordWrap(false)
             row.subtitle = state.Text(row, 10); row.subtitle:SetPoint("TOPLEFT", 10, -31); row.subtitle:SetSize(state.width - 20, 16); row.subtitle:SetWordWrap(false)
             row:SetScript("OnClick", function(self) state.click(self.entry) end)
@@ -258,17 +258,22 @@ function ML.BuildAreas(parent, ui)
         scrollFrame:HookScript("OnVerticalScroll", function() RenderList(state) end)
         return state
     end
-    areaList = List(page, 26, -230, 344, 330, function(row, area)
+    local directory = ui.Panel(page); directory:SetPoint("TOPLEFT", 26, -230); directory:SetSize(380, 330)
+    Style.Parchment(directory, 5)
+    areaList = List(directory, 9, -9, 344, 312, function(row, area)
         row.title:SetText(area.name)
         row.subtitle:SetText(string.format("%d entries · %d local kills", #area.entries, area.kills))
-        row:SetBackdropColor(area.name == selected and 0.16 or 0.065, area.name == selected and 0.12 or 0.055, 0.04, 1)
+        Style.SelectRow(row, area.name == selected)
     end, function(area)
         if selected~=area.name then ML.PushView() end
         selected = area.name; FollowArea(area); mobList.scroll:SetVerticalScroll(0); ML.RefreshAreas()
     end)
     local panel = ui.Panel(page); panel:SetPoint("TOPLEFT", 410, -176); panel:SetSize(462, 392)
-    heading = ui.Text(panel, 17, {0.92, 0.76, 0.45}); heading:SetPoint("TOPLEFT", 14, -14); heading:SetSize(430, 24); heading:SetWordWrap(false)
-    summary = ui.Text(panel, 11); summary:SetPoint("TOPLEFT", 14, -47); summary:SetSize(430, 78)
+    Style.Parchment(panel, 5)
+    heading = Style.Ink(ui.Text(panel, 18)); heading:SetPoint("TOPLEFT", 16, -14); heading:SetSize(430, 24); heading:SetWordWrap(false)
+    local totals = ui.Panel(panel); totals:SetPoint("TOPLEFT", 10, -43); totals:SetSize(442, 81)
+    Style.Trim(totals, 12)
+    summary = ui.Text(totals, 11); summary:SetPoint("TOPLEFT", 8, -4); summary:SetSize(426, 72)
     ML.BuildSortDropdown(panel,ui,"areaMobs","mobs",282,-129,164,function()
         mobList.scroll:SetVerticalScroll(0); ML.RefreshAreas()
     end)
@@ -281,23 +286,20 @@ function ML.BuildAreas(parent, ui)
         local rank = ML.KillRank(entry.mob.count)
         local rankText = rank and ("|c" .. rank.hex .. rank.label .. "|r") or "Unranked"
         row.subtitle:SetText(string.format("%d local kills · %d sightings · %s", entry.kills, entry.sightings, rankText))
-        row:SetBackdropColor(0.075, 0.06, 0.04, 1)
     end, function(entry) ML.OpenMob(entry.mob.representativeID or entry.mob.id) end)
-    empty = ui.Text(page, 13); empty:SetPoint("TOPLEFT", 36, -246); empty:SetWidth(310); empty:SetText("No recorded areas match your search and filters.")
+    empty = Style.Ink(ui.Text(directory, 13)); empty:SetPoint("TOPLEFT", 14, -16); empty:SetWidth(310); empty:SetText("No recorded areas match your search and filters.")
     local navigation = ui.Panel(page); navigation:SetPoint("TOPLEFT", 26, -126); navigation:SetSize(846, 36)
-    -- A single opaque strip under all segments prevents dark gaps between buttons.
-    local strip = navigation:CreateTexture(nil, "ARTWORK")
-    strip:SetColorTexture(0.16, 0.15, 0.14, 1)
-    strip:SetPoint("TOPLEFT", 4, -4); strip:SetPoint("BOTTOMRIGHT", -4, 4)
+    Style.Trim(navigation, 14, Style.heading)
     local function Crumb(x, width, callback)
         local button = CreateFrame("Button", nil, navigation)
         button:SetPoint("LEFT", x, 0); button:SetSize(width, 28)
         button:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-        button.label = ui.Text(button, 13, {1, 0.82, 0})
+        button:GetHighlightTexture():SetAlpha(0.2)
+        button.label = ui.Text(button, 13, Style.gold)
         button.label:SetPoint("LEFT", 15, 0); button.label:SetSize(width - 37, 20); button.label:SetWordWrap(false)
         for _, edge in ipairs({{y=6, angle=math.pi/4}, {y=-6, angle=-math.pi/4}}) do
             local texture = button:CreateTexture(nil, "OVERLAY")
-            texture:SetColorTexture(0.65, 0.60, 0.52, 1); texture:SetSize(2, 18)
+            texture:SetColorTexture(unpack(Style.border)); texture:SetSize(2, 18)
             texture:SetPoint("RIGHT", -6, edge.y); texture:SetRotation(edge.angle)
         end
         button:SetScript("OnClick", callback)
@@ -318,12 +320,13 @@ function ML.BuildAreas(parent, ui)
     end)
     local function Menu(button, click)
         local menu = ui.Panel(page); menu:SetSize(344, 250)
+        Style.Trim(menu, 14)
         if button == areaButton then menu:SetPoint("TOPRIGHT", button, "BOTTOMRIGHT", 0, -5)
         else menu:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 0, -5) end
         menu:SetFrameLevel(page:GetFrameLevel() + 70)
         local state = List(menu, 10, -10, 296, 230, function(row, entry)
             row.title:SetPoint("TOPLEFT", 10, -5)
-            row.title:SetText(entry.label); row.subtitle:SetText(""); row:SetBackdropColor(0.075, 0.06, 0.04, 1)
+            row.title:SetText(entry.label); row.subtitle:SetText("")
         end, function(entry) menu:Hide(); click(entry.key) end)
         state.stride = 30
         menu:Hide()

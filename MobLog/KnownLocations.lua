@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 local counts,sourceData={},nil
 local cachedNPC,cachedPage,cachedPoints
 local PAGE_SIZE=20
@@ -197,7 +198,8 @@ function ML.BuildLocationBrowser(parent,scroll,ui,onPin)
                 usedHeaders=usedHeaders+1
                 local header=self.headers[usedHeaders]
                 if not header then
-                    header=CreateFrame("Button",nil,parent,"BackdropTemplate"); header:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
+                    header=CreateFrame("Button",nil,parent,"BackdropTemplate")
+                    Style.Row(header,true)
                     header.label=ui.Text(header,12); header.label:SetPoint("LEFT",8,0); header.label:SetHeight(18); header.label:SetWordWrap(false)
                     header:SetScript("OnClick",function(button) self.closed[button.entry.key]=not self.closed[button.entry.key]; self:Show(self.mob,self.top) end)
                     header.previous=ui.Button(header,"<",22,function() self.page=math.max(1,self.page-1); self:Show(self.mob,self.top) end)
@@ -214,17 +216,17 @@ function ML.BuildLocationBrowser(parent,scroll,ui,onPin)
                 header.label:SetWidth(paging and 350 or 396)
                 header.label:SetText((self.closed[entry.key] and "+ " or "- ")..entry.label.." ("..entry.count..")"..(paging and (" · "..self.page.."/"..self.pages) or ""))
                 if known then header:SetBackdropColor(0.045,0.075,0.10,1); header.label:SetTextColor(0.55,0.76,0.94)
-                else header:SetBackdropColor(0.11,0.09,0.06,1); header.label:SetTextColor(0.92,0.76,0.45) end
+                else header:SetBackdropColor(unpack(Style.heading)); header.label:SetTextColor(unpack(Style.gold)) end
                 header:Show()
             else
                 used=used+1
                 local row=self.rows[used]
                 if not row then
-                    row=CreateFrame("Button",nil,parent,"BackdropTemplate"); row:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
+                    row=CreateFrame("Button",nil,parent,"BackdropTemplate")
+                    Style.Row(row)
                     row.title=ui.Text(row,12); row.title:SetPoint("TOPLEFT",8,-5); row.title:SetSize(354,16); row.title:SetWordWrap(false)
                     row.coords=ui.Text(row,10); row.coords:SetPoint("TOPLEFT",8,-25); row.coords:SetSize(354,14); row.coords:SetWordWrap(false)
                     row.pin=row:CreateTexture(nil,"ARTWORK"); row.pin:SetPoint("RIGHT",-5,0); row.pin:SetSize(20,20); row.pin:SetTexture("Interface\\Icons\\INV_Misc_Map_01")
-                    row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight","ADD")
                     row:RegisterForClicks("LeftButtonUp","RightButtonUp")
                     row:SetScript("OnClick",function(button,mouse)
                         local place=button.place

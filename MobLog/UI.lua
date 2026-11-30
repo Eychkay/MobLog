@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 local window, search, detail, model, modelHint, list, content
 local rows, selected = {}, nil
 local renderEntries, renderingRows = {}, false
@@ -11,7 +12,7 @@ local catalogArea, catalogAreaButton, catalogAreaMenu = "all", nil, nil
 local sortButton
 local mobLoot,locationBrowser,backButton,resetFiltersButton,currentAreaButton
 local history,restoringView={},false
-local gold = { 0.92, 0.76, 0.45 }
+local gold = Style.gold
 local stats = {}
 local defaultDistance = 1.8
 local activeTab = "info"
@@ -164,17 +165,14 @@ local function Panel(parent)
     f:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = true, tileSize = 32,
         edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
-    f:SetBackdropColor(0.8, 0.72, 0.6, 1)
-    f:SetBackdropBorderColor(0.64, 0.52, 0.34, 1)
+    f:SetBackdropColor(0.66, 0.54, 0.40, 1)
+    f:SetBackdropBorderColor(unpack(Style.border))
     return f
 end
 local function Button(parent, label, width, callback)
     local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     b:SetSize(width, 28); b:SetText(label); b:SetScript("OnClick", callback)
-    b.selectedMark = b:CreateTexture(nil, "OVERLAY")
-    b.selectedMark:SetColorTexture(0.95, 0.77, 0.35, 1)
-    b.selectedMark:SetPoint("BOTTOMLEFT", 8, 3); b.selectedMark:SetPoint("BOTTOMRIGHT", -8, 3)
-    b.selectedMark:SetHeight(2); b.selectedMark:Hide()
+    b.selectedMark = Style.TabMark(b)
     return b
 end
 local unlockToast, unlockQueue
@@ -357,7 +355,7 @@ local function Details(mob, keepModel)
 end
 local function StyleRow(row)
     local chosen = ML.GroupContains(row.mob, selected)
-    row:SetBackdropColor(chosen and 0.16 or 0.065, chosen and 0.12 or 0.055, chosen and 0.065 or 0.04, 1)
+    Style.SelectRow(row, chosen)
     row.accent:SetShown(chosen)
     row.selection:SetShown(chosen)
     local _, progress, rank, nextRank = ML.CollectionProgress(row.mob)
@@ -429,7 +427,7 @@ local function RenderVisibleRows()
         if not row then
             row = CreateFrame("Button", nil, content, "BackdropTemplate")
             row:SetSize(340, rowHeight)
-            row:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8" })
+            Style.Row(row)
             row.portrait = ML.CreateMobPortrait(row, 38); row.portrait:SetPoint("LEFT", 12, 0)
             row.title = Text(row, 13); row.title:SetPoint("TOPLEFT", 78, -10); row.title:SetSize(188, 18); row.title:SetWordWrap(false)
             row.zone = Text(row, 11, { 0.72, 0.65, 0.52 }); row.zone:SetPoint("TOPLEFT", 78, -32); row.zone:SetSize(188, 14); row.zone:SetWordWrap(false)
@@ -438,8 +436,6 @@ local function RenderVisibleRows()
             row.selection = row:CreateTexture(nil, "BORDER")
             row.selection:SetTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
             row.selection:SetAllPoints(); row.selection:SetBlendMode("ADD"); row.selection:SetAlpha(0.12)
-            row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-            row:GetHighlightTexture():SetAlpha(0.10)
             row.accent = row:CreateTexture(nil, "ARTWORK"); row.accent:SetColorTexture(unpack(gold))
             row.accent:SetPoint("TOPLEFT"); row.accent:SetPoint("BOTTOMLEFT"); row.accent:SetWidth(3)
             row.rankBorder = CreateFrame("Frame", nil, row, "BackdropTemplate")
@@ -691,7 +687,7 @@ function ML.Refresh(background)
             local header = groupRows[entry.key]
             if not header then
                 header = CreateFrame("Button", nil, content, "BackdropTemplate")
-                header:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8"}); header:SetBackdropColor(0.11, 0.09, 0.06, 1)
+                Style.Row(header, true)
                 header.label = Text(header, 12, colors[entry.key] or gold); header.label:SetPoint("LEFT", 8, 0)
                 header.label:SetSize(310, 18); header.label:SetWordWrap(false)
                 header:SetScript("OnEnter",function(self)
@@ -909,20 +905,23 @@ local function Build()
     end)
     -- Clip nested portrait frames and rows at the list boundary, while keeping
     -- the native scrollbar inside the wider clipping container.
-    listViewport = CreateFrame("Frame", nil, mobPage)
+    listViewport = Panel(mobPage)
     catalogAreaButton=ML.BuildAreaNavigation(mobPage,{Button=Button,Panel=Panel,Text=Text},26,-126,846,function(key)
         catalogArea=key; list:SetVerticalScroll(0); ML.Refresh()
     end)
     listViewport:SetPoint("TOPLEFT", 26, -260); listViewport:SetSize(380, 300)
+    Style.Parchment(listViewport, 5)
     listViewport:SetClipsChildren(true)
     list = CreateFrame("ScrollFrame", nil, listViewport, "UIPanelScrollFrameTemplate")
-    list:SetPoint("TOPLEFT"); list:SetSize(344, 300)
+    list:SetPoint("TOPLEFT", 9, -9); list:SetSize(344, 282)
     content = CreateFrame("Frame", nil, list); content:SetSize(340, 1); list:SetScrollChild(content)
     list:HookScript("OnVerticalScroll", RenderVisibleRows)
     list:HookScript("OnSizeChanged", RenderVisibleRows)
-    window.empty = Text(mobPage, 14); window.empty:SetPoint("TOPLEFT", 40, -275); window.empty:SetWidth(310)
+    window.empty = Style.Ink(Text(listViewport, 14)); window.empty:SetPoint("TOPLEFT", 14, -15); window.empty:SetWidth(310)
     local preview = Panel(mobPage); preview:SetPoint("TOPLEFT", 410, -194); preview:SetSize(462, 232)
     preview:SetBackdropColor(0.65, 0.58, 0.46, 1)
+    local modelPaper = Style.Parchment(preview, 6)
+    modelPaper:SetVertexColor(0.41, 0.32, 0.22)
     modelHint = Text(preview, 12); modelHint:SetPoint("BOTTOM", 0, 9)
     model = CreateFrame("PlayerModel", nil, preview)
     model:SetPoint("TOPLEFT", 6, -35); model:SetPoint("BOTTOMRIGHT", -6, 31)
@@ -1146,6 +1145,7 @@ local function Build()
         end
         local showDetails=not albumMode or book
         preview:SetShown(showDetails); ds:SetShown(showDetails)
+        modelPaper:SetShown(not book)
         detailPanel:SetShown(not albumMode); attitudeButton:SetShown(not albumMode); nameGroupButton:SetShown(not albumMode)
         for name,tab in pairs(tabs) do tab:SetShown(book or (not albumMode and name=="info")) end
         detailWidgets.more:SetShown(not albumMode)

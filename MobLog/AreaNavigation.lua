@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 local mapNames, zoneRegions = nil, {}
 
 function ML.AreaFilterKey(filter)
@@ -113,8 +114,7 @@ end
 -- Same dimensions, strip, chevrons and cascading selection as the Areas tab.
 function ML.BuildAreaNavigation(parent,ui,x,y,width,changed)
     local nav=ui.Panel(parent); nav:SetPoint("TOPLEFT",x,y); nav:SetSize(width,36)
-    local strip=nav:CreateTexture(nil,"ARTWORK"); strip:SetColorTexture(0.16,0.15,0.14,1)
-    strip:SetPoint("TOPLEFT",4,-4); strip:SetPoint("BOTTOMRIGHT",-4,4)
+    Style.Trim(nav,14,Style.heading)
     local filter={world="all",region="all",area="all",source="all"}
     local buttons,menus,labels={},{},{}
     local kinds={"source","world","region","area"}
@@ -171,12 +171,14 @@ function ML.BuildAreaNavigation(parent,ui,x,y,width,changed)
         local button=CreateFrame("Button",nil,nav); buttons[field]=button
         button:SetPoint("LEFT",offset,0); button:SetSize(sizes[index],28); offset=offset+sizes[index]
         button:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight","ADD")
-        button.label=ui.Text(button,13,{1,0.82,0}); button.label:SetPoint("LEFT",15,0); button.label:SetSize(sizes[index]-37,20); button.label:SetWordWrap(false)
+        button:GetHighlightTexture():SetAlpha(0.2)
+        button.label=ui.Text(button,13,Style.gold); button.label:SetPoint("LEFT",15,0); button.label:SetSize(sizes[index]-37,20); button.label:SetWordWrap(false)
         for _,edge in ipairs({{6,math.pi/4},{-6,-math.pi/4}}) do
-            local texture=button:CreateTexture(nil,"OVERLAY"); texture:SetColorTexture(0.65,0.60,0.52,1); texture:SetSize(2,18)
+            local texture=button:CreateTexture(nil,"OVERLAY"); texture:SetColorTexture(unpack(Style.border)); texture:SetSize(2,18)
             texture:SetPoint("RIGHT",-6,edge[1]); texture:SetRotation(edge[2])
         end
         local menu=ui.Panel(parent); menu:SetSize(344,250); menus[#menus+1]=menu
+        Style.Trim(menu,14)
         if field=="area" then menu:SetPoint("TOPRIGHT",button,"BOTTOMRIGHT",0,-5) else menu:SetPoint("TOPLEFT",button,"BOTTOMLEFT",0,-5) end
         menu:SetFrameLevel(parent:GetFrameLevel()+80)
         local scroll=CreateFrame("ScrollFrame",nil,menu,"UIPanelScrollFrameTemplate"); scroll:SetPoint("TOPLEFT",10,-10); scroll:SetSize(296,230)

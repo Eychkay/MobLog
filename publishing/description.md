@@ -4,7 +4,7 @@
 
 Build your own bestiary as you explore Azeroth. Keep track of the creatures you meet, the loot you find, and the places worth coming back to.
 
-**New in 1.22.** Find gear, consumables, and crafting materials faster with category tabs and detail filters in **My inventory**. Narrow your results to a character or storage location and check the coin balance for the selected character and faction.
+**New in 1.23.** Earn seals for creature loot, mining, herbalism, fishing, and recorded kills of distinct rares, elites, and bosses. Browse your records in a parchment journal with updated lists, dialogs, and a two-column session report.
 
 [Choose your client on CurseForge](https://www.curseforge.com/wow/addons/moblog/files/all) · [See more screenshots](https://www.curseforge.com/wow/addons/moblog/gallery)
 
@@ -38,7 +38,9 @@ To remove specific imports, open **Imported finds**, select the rows, and click 
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Earn discovery seals and kill ranks</h2>
 
-Earn account-wide seals for finding distinct NPCs, encountering rares, elites and bosses, and recording kills by creature type. **Discoveries** has 29 seal series, with **410 seals in Retail** and **259 in Forever**. See your next goals, filter by category or completion, toggle notifications, and open the creature associated with a linked seal. Newly earned seals can record the date, character, and NPC involved.
+**Discoveries** has 40 seal series, with **530 seals in Retail** and **359 in Forever**, plus previously earned retired goals. Use **Items & loot** to track distinct finds, observed drop quantities, and items recorded at Rare, Epic, or Legendary quality. **Gathering & fishing** tracks distinct gathered items and quantities from mining, herbalism, and fishing. **Combat** includes goals for recording kills of different rares, elites, and bosses.
+
+Existing personal records across your characters count toward the new seals. Filter by category or completion and see your next goals for the chosen category. Newly earned seals can show the date and character. Click one to open the creature or item that completed it.
 
 ![Discoveries in Forever, showing completed parchment seals, upcoming goals, and category filters](https://media.forgecdn.net/attachments/2255/761/screenshot-2026-11-22-135805-png.png)
 
@@ -106,7 +108,7 @@ Use **Add note** to keep a separate reminder on an individual NPC variant, inclu
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Review your session</h2>
 
-**Session** tracks kills by NPC, new creature discoveries, observed loot quantities, and new ranks since login or UI reload. Open it with `/ml session`. The bestiary keeps your account-wide history after the session ends.
+**Session** shows kills by NPC, new creature discoveries, observed loot quantities, and new ranks in four panels. Open it with `/ml session` to review what you recorded since login or UI reload. The bestiary keeps your account-wide history after the session ends.
 
 ![The Session report with recorded kills by NPC and the account-wide rank tooltip](https://media.forgecdn.net/attachments/2255/763/screenshot-2026-11-22-135745-png.png)
 
@@ -114,8 +116,8 @@ Use **Add note** to keep a separate reminder on an individual NPC variant, inclu
 
 | Client | Download | Folders to extract |
 | --- | --- | --- |
-| WoW Retail | `MobLog-1.22.zip` | `MobLog` and `MobLog_TrinityDB` |
-| WoW Forever | `MobLog-1.22-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
+| WoW Retail | `MobLog-1.23.zip` | `MobLog` and `MobLog_TrinityDB` |
+| WoW Forever | `MobLog-1.23-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
 
 Extract both folders into `_retail_/Interface/AddOns/` for Retail or `_forever_/Interface/AddOns/` for Forever, then fully restart WoW. Updating preserves your existing records and preferences within each client. Type `/moblog` or `/ml`, or click the MobLog minimap button to open your journal. The catalog is included and works without external addons. The interface is in English, and available creature, item, and location names follow your game client's language.
 

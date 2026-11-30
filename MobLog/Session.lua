@@ -1,7 +1,10 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
-local report, body, scroll, content, totals
+local Style = ML.JournalStyle
+local report, scroll, content, totals
+local sections = {}
+local sectionGap = 9
 local sequence=0
 local function Stamp() sequence=sequence+1; return time(),sequence end
 
@@ -49,6 +52,13 @@ local function MobName(id)
     return mob and mob.name or ("NPC #" .. id)
 end
 
+local function FillSection(section, lines, empty)
+    section.body:SetText(#lines > 0 and table.concat(lines, "\n") or empty)
+    local height = section.body:GetStringHeight() + 52
+    section:SetHeight(height)
+    return height
+end
+
 function ML.RefreshSessionReport()
     if not report or not report:IsShown() then return end
     local session = ML.sessionReport
@@ -59,7 +69,7 @@ function ML.RefreshSessionReport()
     totals:SetText(string.format("%d recorded kills  ·  %d new NPC types  ·  %d observed items  ·  %d rank-ups\nStarted %s  ·  %dh %02dm elapsed", session.killCount, discovered,
         session.itemCount, #session.ranks, date("%H:%M", session.started), math.floor(minutes / 60), minutes % 60))
     local mobSort,itemSort=ML.GetSortMode("sessionMobs"),ML.GetSortMode("sessionItems")
-    local lines = {"|cffeac273KILLS THIS SESSION|r"}
+    local lines = {}
     local kills = {}
     for id,count in pairs(session.kills) do
         local stamp=session.killTimes[id] or {}
@@ -67,8 +77,8 @@ function ML.RefreshSessionReport()
     end
     table.sort(kills,function(a,b) return ML.SortBefore(a,b,mobSort) end)
     for _, entry in ipairs(kills) do lines[#lines + 1] = MobName(entry.id) .. "  ×" .. entry.count end
-    if #kills == 0 then lines[#lines + 1] = "No kill records yet." end
-    lines[#lines + 1] = "\n|cffeac273NEW DISCOVERIES|r"
+    local killsHeight = FillSection(sections.kills, lines, "No kill records yet.")
+    lines = {}
     local discoveries = {}
     for id in pairs(session.discoveries) do
         local stamp=session.discoveryTimes[id] or {}
@@ -76,8 +86,8 @@ function ML.RefreshSessionReport()
     end
     table.sort(discoveries,function(a,b) return ML.SortBefore(a,b,mobSort) end)
     for _,entry in ipairs(discoveries) do lines[#lines+1]=entry.name.."  \194\183  NPC #"..entry.id end
-    if #discoveries == 0 then lines[#lines + 1] = "No new NPC types recorded yet." end
-    lines[#lines + 1] = "\n|cffeac273OBSERVED LOOT|r"
+    local discoveriesHeight = FillSection(sections.discoveries, lines, "No new NPC types recorded yet.")
+    lines = {}
     local items = {}
     for id,item in pairs(session.items) do items[#items+1]={id=id,item=item,name=item.name or ("Item #"..id),quantity=item.quantity,last=item.last,lastOrder=item.lastOrder} end
     table.sort(items,function(a,b) return ML.SortBefore(a,b,itemSort) end)
@@ -85,15 +95,15 @@ function ML.RefreshSessionReport()
         local item = entry.item
         lines[#lines + 1] = (item.link or item.name or ("Item #" .. entry.id)) .. "  ×" .. item.quantity
     end
-    if #items == 0 then lines[#lines + 1] = "No item drops observed yet." end
-    lines[#lines + 1] = "\n|cffeac273RANKS UNLOCKED|r"
+    local itemsHeight = FillSection(sections.items, lines, "No item drops observed yet.")
+    lines = {}
     local ranks={}
     for _,entry in ipairs(session.ranks) do ranks[#ranks+1]=entry end
     table.sort(ranks,function(a,b) return ML.SortBefore(a,b,mobSort) end)
     for _, entry in ipairs(ranks) do lines[#lines + 1] = "|c" .. entry.rank.hex .. entry.rank.label .. "|r  ·  " .. MobName(entry.id) end
-    if #session.ranks == 0 then lines[#lines + 1] = "No new ranks unlocked yet." end
-    body:SetText(table.concat(lines, "\n"))
-    content:SetHeight(math.max(1, body:GetStringHeight() + 20))
+    local ranksHeight = FillSection(sections.ranks, lines, "No new ranks unlocked yet.")
+    content:SetHeight(math.max(killsHeight + discoveriesHeight, itemsHeight + ranksHeight) + sectionGap)
+    ML.SetViewScroll(scroll, scroll:GetVerticalScroll())
 end
 
 function ML.BuildSessionReport(parent, ui)
@@ -107,10 +117,31 @@ function ML.BuildSessionReport(parent, ui)
     items.prefix="Items: "; items:UpdateLabel()
     totals = ui.Text(report, 13); totals:SetPoint("TOPLEFT", 28, -163); totals:SetSize(830, 44)
     local panel = ui.Panel(report); panel:SetPoint("TOPLEFT", 26, -216); panel:SetSize(846, 352)
+    Style.Parchment(panel, 5)
     scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 14, -14); scroll:SetSize(800, 322)
     content = CreateFrame("Frame", nil, scroll); content:SetSize(796, 1); scroll:SetScrollChild(content)
-    body = ui.Text(content, 13); body:SetPoint("TOPLEFT"); body:SetWidth(784)
+    local function Section(label)
+        local card = ui.Panel(content)
+        card:SetSize(392, 64)
+        Style.Trim(card, 12)
+        local strip = CreateFrame("Frame", nil, card)
+        strip:SetPoint("TOPLEFT", 5, -5); strip:SetPoint("TOPRIGHT", -5, -5); strip:SetHeight(25)
+        Style.Parchment(strip)
+        local heading = Style.Ink(ui.Text(strip, 14))
+        heading:SetPoint("LEFT", 7, 0); heading:SetText(label)
+        card.body = ui.Text(card, 12)
+        card.body:SetPoint("TOPLEFT", 12, -38); card.body:SetWidth(368); card.body:SetSpacing(3)
+        return card
+    end
+    sections.kills = Section("Kills this session")
+    sections.kills:SetPoint("TOPLEFT")
+    sections.discoveries = Section("New discoveries")
+    sections.discoveries:SetPoint("TOPLEFT", sections.kills, "BOTTOMLEFT", 0, -sectionGap)
+    sections.items = Section("Observed loot")
+    sections.items:SetPoint("TOPRIGHT")
+    sections.ranks = Section("Ranks unlocked")
+    sections.ranks:SetPoint("TOPLEFT", sections.items, "BOTTOMLEFT", 0, -sectionGap)
     ML.BuildFooterNote(report,ui.Text,"This session starts at login or UI reload.\nLoot totals are observed quantities. Hover for details.",
         "This report starts at login or UI reload. New discoveries count original NPC IDs.\nLoot totals are observed item quantities, not confirmed bag receipts. Instances remain loot-based only.")
     report:SetScript("OnShow", ML.RefreshSessionReport)

@@ -132,6 +132,7 @@ local function SaveGatherLoot(cast)
                 if icon and (kind == source.kind or source.kind == "fish") then IndexGatherIcon(key, id, source, icon) end
             end
             cast.saved[id], changed = loot.quantity, true
+            if ML.DiscoveryItemRecorded then ML.DiscoveryItemRecorded(id, item, delta, source.kind) end
         end
     end
     if changed then

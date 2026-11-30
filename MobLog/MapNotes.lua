@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 local editor, provider
 
 local function CreatureName(id)
@@ -33,21 +34,10 @@ local function BuildEditor(map)
         insets={left=4,right=4,top=4,bottom=4}})
     panel:SetBackdropColor(0.87,0.75,0.53,1)
     panel:SetBackdropBorderColor(0.63,0.42,0.20,1)
-    local paper = panel:CreateTexture(nil,"BACKGROUND",nil,1)
-    paper:SetPoint("TOPLEFT",5,-5)
-    paper:SetPoint("BOTTOMRIGHT",-5,5)
-    if C_Texture and C_Texture.GetAtlasInfo("QuestBG-Parchment") then
-        paper:SetAtlas("QuestBG-Parchment")
-    else
-        paper:SetTexture("Interface\\QuestFrame\\QuestBG")
-        paper:SetTexCoord(0.05,0.45,0.05,0.45)
-    end
-    paper:SetVertexColor(0.97,0.93,0.84)
+    Style.Parchment(panel, 5)
 
     local function Ink(frame, font)
-        local label = frame:CreateFontString(nil,"OVERLAY",font)
-        label:SetTextColor(0.26,0.15,0.065)
-        label:SetShadowColor(0,0,0,0)
+        local label = Style.Ink(frame:CreateFontString(nil,"OVERLAY",font))
         label:SetJustifyH("LEFT")
         return label
     end

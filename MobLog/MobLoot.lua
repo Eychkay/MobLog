@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 
 local function VariantLabel(npc, item)
     local labels, seen = {}, {}
@@ -49,7 +50,7 @@ function ML.BuildMobLoot(parent,scroll,ui)
                     local header=self.headers[usedHeaders]
                     if not header then
                         header=CreateFrame("Button",nil,parent,"BackdropTemplate")
-                        header:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"}); header:SetBackdropColor(0.11,0.09,0.06,1)
+                        Style.Row(header,true)
                         header.label=ui.Text(header,12,{0.92,0.76,0.45}); header.label:SetPoint("LEFT",8,0); header.label:SetSize(396,18); header.label:SetWordWrap(false)
                         header:SetScript("OnClick",function(button)
                             self.closed[button.entry.key]=not self.closed[button.entry.key]; self:Show(self.mob)
@@ -63,8 +64,8 @@ function ML.BuildMobLoot(parent,scroll,ui)
                     used=used+1
                     local row=self.rows[used]
                     if not row then
-                        row=CreateFrame("Button",nil,parent,"BackdropTemplate"); row:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
-                        row:SetBackdropColor(0.075,0.06,0.04,1); row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight","ADD")
+                        row=CreateFrame("Button",nil,parent,"BackdropTemplate")
+                        Style.Row(row)
                         row.icon=row:CreateTexture(nil,"ARTWORK"); row.icon:SetPoint("LEFT",5,0); row.icon:SetSize(30,30)
                         row.name=ui.Text(row,12); row.name:SetPoint("TOPLEFT",43,-5); row.name:SetSize(260,16); row.name:SetWordWrap(false)
                         row.variant=ui.Text(row,10,{0.85,0.82,0.74}); row.variant:SetPoint("TOPLEFT",43,-24); row.variant:SetSize(260,12); row.variant:SetWordWrap(false)

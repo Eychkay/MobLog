@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 -- Copyright (C) 2026 MobLog contributors
 local _, ML = ...
+local Style = ML.JournalStyle
 local maxLetters = 2000
 
 function ML.GetNPCNote(id)
@@ -51,15 +52,21 @@ local function BuildEditor(parent, ui)
     panel:SetSize(510, 335)
     panel:SetPoint("CENTER")
     panel:EnableMouse(true)
-    local title = ui.Text(panel, 18, {0.92, 0.76, 0.45})
-    title:SetPoint("TOPLEFT", 20, -17)
+    Style.Parchment(panel, 5)
+    local icon = panel:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture("Interface\\Icons\\INV_Misc_Note_01")
+    icon:SetPoint("TOPLEFT", 20, -17)
+    icon:SetSize(39, 39)
+    local title = Style.Ink(ui.Text(panel, 19))
+    title:SetPoint("TOPLEFT", 71, -15)
     title:SetText("Personal note")
-    local creature = ui.Text(panel, 12)
-    creature:SetPoint("TOPLEFT", 20, -46)
-    creature:SetSize(466, 32)
+    local creature = Style.Ink(ui.Text(panel, 12), Style.muted)
+    creature:SetPoint("TOPLEFT", 71, -43)
+    creature:SetSize(417, 32)
     creature:SetJustifyV("TOP")
 
     local field = ui.Panel(panel)
+    Style.Trim(field, 12)
     field:SetPoint("TOPLEFT", 18, -82)
     field:SetPoint("BOTTOMRIGHT", -18, 77)
     local scroll = CreateFrame("ScrollFrame", nil, field, "UIPanelScrollFrameTemplate")
@@ -77,7 +84,7 @@ local function BuildEditor(parent, ui)
     measure:SetWidth(429)
     measure:Hide()
 
-    local hint = ui.Text(panel, 11, {0.78, 0.70, 0.58})
+    local hint = Style.Ink(ui.Text(panel, 11), Style.muted)
     hint:SetPoint("BOTTOMLEFT", 20, 50)
     local cancel = ui.Button(panel, "Cancel", 94, function() overlay:Hide() end)
     cancel:SetPoint("BOTTOMRIGHT", -18, 15)

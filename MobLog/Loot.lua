@@ -59,11 +59,8 @@ function ML.ReadItemLoot(capture, deferRefresh)
             for id, item in pairs(items) do
                 local before = seen.items[id] or 0
                 local delta = item.quantity - before
-                if mob.items[id] and type(item.quality) == "number" then
-                    mob.items[id].quality = item.quality
-                end
+                local entry = mob.items[id]
                 if delta > 0 then
-                    local entry = mob.items[id]
                     if not entry then
                         entry = { id = id, quantity = 0, corpses = 0 }
                         mob.items[id] = entry
@@ -77,7 +74,11 @@ function ML.ReadItemLoot(capture, deferRefresh)
                     ML.db.itemActivityOrder=(ML.db.itemActivityOrder or 0)+1
                     entry.lastOrder=ML.db.itemActivityOrder
                     seen.items[id] = item.quantity
+                    if ML.DiscoveryItemRecorded then ML.DiscoveryItemRecorded(id, entry, delta) end
                     changed = true
+                elseif entry and type(item.quality) == "number" and entry.quality ~= item.quality then
+                    entry.quality = item.quality
+                    if ML.DiscoveryItemRecorded then ML.DiscoveryItemRecorded(id, entry, 0) end
                 end
             end
         end
