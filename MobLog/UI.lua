@@ -19,7 +19,7 @@ local activeTab = "info"
 local lootRows, tabs, locationRows = {}, {}, {}
 local detailScroll
 local mobPage, itemPage, sessionPage, areaPage, pageTabs = nil, nil, nil, nil, {}
-local inventoryPage, itemTabs, itemMode = nil, {}, "catalog"
+local inventoryPage, craftingPage, itemTabs, itemMode = nil, nil, {}, "catalog"
 local currentPage = "mobs"
 local album, albumInspecting, albumEntry, applyDetailLayout
 local listViewport, detailWidgets, viewButtons = nil, {}, {}
@@ -600,7 +600,9 @@ function ML.Refresh(background)
     collectionSummary:SetText(table.concat(summary, " · "))
     bulkHostile:SetShown(unknown > 0); bulkHostile.unknownCount = unknown
     if currentPage == "items" then
-        if itemMode == "inventory" then ML.RefreshInventoryView() else ML.RefreshItems() end
+        if itemMode == "inventory" then ML.RefreshInventoryView()
+        elseif itemMode == "crafting" then ML.RefreshCraftingPlans()
+        else ML.RefreshItems() end
         return
     end
     if currentPage == "session" then ML.RefreshSessionReport(); return end
@@ -737,6 +739,7 @@ local function ShowItemTabs()
     local items = currentPage == "items"
     itemPage:SetShown(items and itemMode == "catalog")
     inventoryPage:SetShown(items and itemMode == "inventory")
+    craftingPage:SetShown(items and itemMode == "crafting")
     for mode, button in pairs(itemTabs) do
         button:SetShown(items)
         button.selectedMark:SetShown(mode == itemMode)
@@ -810,9 +813,11 @@ local function BuildItems()
     local ui = { Text = Text, Panel = Panel, Button = Button }
     itemPage = ML.BuildItemBrowser(window, ui)
     inventoryPage = ML.BuildInventoryView(window, ui)
+    craftingPage = ML.BuildCraftingPlans(window, ui)
     local width, gap = 150, 8
-    for i, mode in ipairs({ "catalog", "inventory" }) do
-        local tab = Button(window, mode == "catalog" and "Item catalog" or "My inventory", width, function()
+    local labels = {catalog = "Item catalog", inventory = "My inventory", crafting = "Crafting plans"}
+    for i, mode in ipairs({ "catalog", "inventory", "crafting" }) do
+        local tab = Button(window, labels[mode], width, function()
             SelectItemMode(mode)
         end)
         tab:SetPoint("TOPLEFT", 26 + (i - 1) * (width + gap), -121)
@@ -1228,7 +1233,7 @@ function ML.UpdateNavigationButtons()
     backButton:SetEnabled(#history>0)
     local filters = currentPage ~= "session" and currentPage ~= "discoveries"
     resetFiltersButton:SetEnabled(filters)
-    currentAreaButton:SetEnabled(filters and not (currentPage == "items" and itemMode == "inventory"))
+    currentAreaButton:SetEnabled(filters and not (currentPage == "items" and itemMode ~= "catalog"))
 end
 function ML.PushView()
     if restoringView or not window or not window:IsShown() then return end
@@ -1242,7 +1247,9 @@ function ML.PushView()
             locationState=locationBrowser and {closed=ML.CopyViewTable(locationBrowser.closed),page=locationBrowser.page}}
     elseif currentPage=="items" then
         state.itemMode = itemMode
-        state.view = itemMode == "inventory" and ML.GetInventoryView() or ML.GetItemsView()
+        if itemMode == "inventory" then state.view = ML.GetInventoryView()
+        elseif itemMode == "crafting" then state.view = ML.GetCraftingPlansView()
+        else state.view = ML.GetItemsView() end
     elseif currentPage=="areas" then state.view=ML.GetAreasView()
     elseif currentPage=="discoveries" then state.view=ML.GetDiscoveriesView()
     else state.view=ML.GetSessionView() end
@@ -1279,7 +1286,9 @@ function ML.GoBack()
         end
         ML.SetViewScroll(list,view.left); ML.SetViewScroll(detailScroll,view.right)
     elseif state.page=="items" then
-        if itemMode == "inventory" then ML.RestoreInventoryView(state.view) else ML.RestoreItemsView(state.view) end
+        if itemMode == "inventory" then ML.RestoreInventoryView(state.view)
+        elseif itemMode == "crafting" then ML.RestoreCraftingPlansView(state.view)
+        else ML.RestoreItemsView(state.view) end
     elseif state.page=="areas" then ML.RestoreAreasView(state.view)
     elseif state.page=="discoveries" then ML.RestoreDiscoveriesView(state.view)
     else ML.RestoreSessionView(state.view) end
@@ -1291,6 +1300,13 @@ end
 function ML.OpenInventoryItem(id)
     ML.PushView(); itemMode="inventory"; ML.SelectPage("items",true); ML.FocusInventoryItem(id)
 end
+function ML.OpenCraftingPlans()
+    if not window then Build() end
+    ML.PushView()
+    itemMode = "crafting"
+    window:Show()
+    ML.SelectPage("items",true)
+end
 function ML.ResetCurrentFilters()
     ML.PushView()
     if currentPage=="mobs" then
@@ -1298,7 +1314,9 @@ function ML.ResetCurrentFilters()
         catalogArea="all"; catalogAreaButton:Reset(); search:SetText("")
         ML.SetMobTypeFilter("all"); ML.SetCollectionFilter("all"); list:SetVerticalScroll(0); ML.Refresh()
     elseif currentPage=="items" then
-        if itemMode == "inventory" then ML.ResetInventoryFilters() else ML.ResetItemsFilters() end
+        if itemMode == "inventory" then ML.ResetInventoryFilters()
+        elseif itemMode == "crafting" then ML.RestoreCraftingPlansView({})
+        else ML.ResetItemsFilters() end
     elseif currentPage=="areas" then ML.ResetAreasFilters() end
 end
 function ML.UseCurrentArea()
@@ -1306,7 +1324,7 @@ function ML.UseCurrentArea()
     if not filter then ML.Print("Current area is unavailable."); return end
     ML.PushView()
     if currentPage=="mobs" then catalogAreaButton:SetSelection(filter,true)
-    elseif currentPage=="items" then ML.UseItemsCurrentArea(filter)
+    elseif currentPage=="items" and itemMode=="catalog" then ML.UseItemsCurrentArea(filter)
     elseif currentPage=="areas" then ML.UseAreasCurrentArea(filter) end
 end
 

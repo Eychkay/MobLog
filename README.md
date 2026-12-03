@@ -6,10 +6,10 @@ includes an optional bundled creature/loot catalog for discoveries still ahead.
 
 ## Install and open
 
-Copy **MobLog** and **MobLog_TrinityDB** from **MobLog-1.23.zip** into
+Copy **MobLog** and **MobLog_TrinityDB** from **MobLog-1.24.zip** into
 World of Warcraft/_retail_/Interface/AddOns/. Restart WoW after updating.
 For Forever, install **MobLog** and **MobLog_ForeverDB** from
-**MobLog-1.23-Forever.zip** into `_forever_/Interface/AddOns/`.
+**MobLog-1.24-Forever.zip** into `_forever_/Interface/AddOns/`.
 Use the package matching your client. Each package contains two addon folders. No external addon or library is
 needed. Personal records and preferences are preserved.
 
@@ -69,6 +69,22 @@ Bags, equipped items, and carried money are recorded during play. Open each
 character's bank to record its contents. Shared storage is included once when
 the client makes it available. The **Item catalog** links to recorded holdings,
 and inventory entries link to their drop sources.
+
+## Crafting plans
+
+Select a recipe in your profession window and click **Plan materials**. Open
+**Items → Crafting plans** or type `/ml plan` to return to the plan. Add more
+recipes and set the number of crafts for each. If a required slot has several
+variants, choose the item and rank under **Reagent choices**. Click a planned
+recipe for its ingredients or choose **Entire plan** to total shared ingredients.
+
+**Bags** shows your last recorded bag count. **Collect** shows recorded bank
+stock and transferable copies from same-faction characters. Retail checks the
+realm as well. Hover for recorded quantities, locations, scan times, and any
+transfer restrictions. Log in or open the bank again when binding status needs
+a fresh scan. Use **Track missing** to follow shortages under **Farm goals** as
+your stock changes. Left-click a material for its inventory breakdown or
+right-click for drop and gathering sources.
 
 ## Bestiary album
 
@@ -245,4 +261,4 @@ The Forever catalog uses separate creature, loot and map references. Coverage is
 incomplete: some names and creature details require a personal encounter before
 the game can supply them. Instances remain loot-based only.
 
-[Current changelog](publishing/changelog-1.23.md) · [Current release notes](publishing/release-notes-1.23.md)
+[Current changelog](publishing/changelog-1.24.md) · [Current release notes](publishing/release-notes-1.24.md)

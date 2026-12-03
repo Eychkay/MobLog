@@ -29,7 +29,7 @@ local function ScanBag(bag, mustExist)
             local id, count = ML.Public(info.itemID), ML.Public(info.stackCount)
             if type(id) ~= "number" or type(count) ~= "number" or count < 1 then return end
             items[#items + 1] = { id = id, count = count, link = ML.Public(info.hyperlink),
-                icon = ML.Public(info.iconFileID), quality = ML.Public(info.quality) }
+                icon = ML.Public(info.iconFileID), quality = ML.Public(info.quality), bound = ML.Public(info.isBound) }
         elseif issecretvalue and issecretvalue(raw) then
             return
         end
@@ -133,6 +133,7 @@ local function Flush()
         index = nil
         if ML.RefreshInventoryView then ML.RefreshInventoryView() end
         if ML.RefreshInventoryCatalogCount then ML.RefreshInventoryCatalogCount() end
+        if ML.RefreshCraftingPlans then ML.RefreshCraftingPlans() end
     elseif moneyChanged and ML.RefreshInventoryGold then
         ML.RefreshInventoryGold()
     end
@@ -184,6 +185,10 @@ for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT", "PLAYER_REGEN
     "PLAYER_ACCOUNT_BANK_TAB_SLOTS_CHANGED", "BANK_TABS_CHANGED", "BANK_TAB_SETTINGS_UPDATED", "PLAYER_MONEY", "ACCOUNT_MONEY",
     "NEUTRAL_FACTION_SELECT_RESULT" }) do
     frame:RegisterEvent(event)
+end
+
+function ML.InventoryPlayer()
+    return character or ML.Public(UnitGUID("player"))
 end
 
 function ML.InventoryBankName()

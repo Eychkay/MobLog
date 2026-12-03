@@ -4,7 +4,7 @@
 
 Build your own bestiary as you explore Azeroth. Keep track of the creatures you meet, the loot you find, and the places worth coming back to.
 
-**New in 1.23.** Earn seals for creature loot, mining, herbalism, fishing, and recorded kills of distinct rares, elites, and bosses. Browse your records in a parchment journal with updated lists, dialogs, and a two-column session report.
+**New in 1.24.** Plan several profession recipes, see which ingredients you already have across your characters, and turn shortages into farm goals. Open **Crafting plans** under **Items**, or start from **Plan materials** in the profession window.
 
 [Choose your client on CurseForge](https://www.curseforge.com/wow/addons/moblog/files/all) · [See more screenshots](https://www.curseforge.com/wow/addons/moblog/gallery)
 
@@ -19,6 +19,8 @@ Your journal keeps sightings and kills across characters on the same client. The
 ![Four creature cards in the bestiary album, with portraits, recorded kills, and discovery dates](https://media.forgecdn.net/attachments/2255/767/screenshot-2026-11-22-135653-png.png)
 
 Browse hostile, friendly, and neutral NPCs. Check **Killed**, **Seen only**, or **Undiscovered** and filter by classifications such as **Rare**, **Elite**, or **Boss**. Use the location dropdowns to narrow your search by world, region, and area. Sort by name, recency, kills, or observed drops where available. The album has attitude filters and **Previous** and **Next** controls for browsing the filtered pages.
+
+![The updated Mobs list showing creature portraits, location filters, and a selected creature's 3D model](https://media.forgecdn.net/attachments/2308/871/screenshot-2026-11-30-232232-png.png)
 
 Rotate, move, and zoom creature models, or use the model arrows to see discovered appearances. Variants with the same name and a shared discovered appearance use one list entry. **Back to list** restores your selection, filters, and scroll position after opening a detail spread. Use **Back**, **Reset filters**, and **Current area** in the footer to navigate between views.
 
@@ -52,15 +54,13 @@ Kill ranks apply to grouped bestiary entries and unlock frames and badges, with 
 
 Use **+** to pin a creature and **\*** to unpin it. The movable, collapsible tracker shows pinned creatures and their rank progress while the bestiary is closed. Left-click a creature in the tracker to open its entry or right-click to unpin it. Use the page controls to browse more targets, lock the tracker in settings, or toggle it with `/ml tracker`. It hides automatically when you have no pinned targets.
 
-![The Mobs list with the plus button for pinning a creature and its progress toward Bronze](https://media.forgecdn.net/attachments/2255/771/screenshot-2026-11-22-135605-png.png)
-
 Hover over a recorded NPC to see sightings, kill totals, rank progress, and hunt target status when the game exposes a readable NPC identity. NPC tooltip details and tracker settings are available under **Options → AddOns → MobLog**.
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Look up loot and build a wishlist</h2>
 
 Each NPC variant keeps its own loot history. Compare **Observed drops** and **Not observed drops**, with quantities and personal drop percentages for your observations. In **Items → Item catalog**, search by name or ID, filter by rarity or area, and use **Observed sources** or **Possible sources** to jump to a creature. Retail and Forever have separate bundled catalogs. Retail links 31,375 item IDs to possible creature sources.
 
-![The Item Catalog showing observed Wool Cloth sources, personal drop percentages, and the inventory count](https://media.forgecdn.net/attachments/2255/766/screenshot-2026-11-22-135710-png.png)
+![The Item Catalog showing observed drops, gathered items, and the selected item's recorded sources and inventory count](https://media.forgecdn.net/attachments/2308/869/screenshot-2026-11-30-232308-png.png)
 
 Use **+** to add an item to your account-wide **Wishlist** and **\*** to remove it. Creatures associated with wishlisted items show an indicator. Ctrl-click supported item rows to open WoW's item preview.
 
@@ -70,7 +70,7 @@ Use **Prepare search** to fetch missing item names and rarities in batches. Prep
 
 **Which character has that item?** Search by name or ID under **Items → My inventory**. Select an item to see recorded quantities in each character's bags, equipped gear, and bank. Click the coin display for a breakdown of gold, silver, and copper by character, including the shared bank where available.
 
-![My Inventory with a selected cloak, its recorded location, and the account coin display](https://media.forgecdn.net/attachments/2255/764/screenshot-2026-11-22-135736-png.png)
+![My inventory with item category tabs, storage and faction filters, a recorded bank location, and the coin display](https://media.forgecdn.net/attachments/2308/866/screenshot-2026-11-30-232405-png.png)
 
 *Log in on each character to record their bags, gear, and carried money. Open their bank to record its contents.*
 
@@ -79,6 +79,12 @@ Choose a category such as **Gear**, **Consumables**, or **Materials**. In **Gear
 Check the last scan time next to each recorded location. **View drop sources** opens the catalog, and **In inventory** takes you back to your holdings. Item tooltips show each character's recorded total and how much is in bags, equipped, or on each recorded bank tab. The shared bank is listed once where available. The display is on by default and can be toggled with **Show inventory counts on item tooltips**. Each client keeps its own inventory history.
 
 **My inventory** starts on **Own faction**. Switch to **All factions** to include every recorded character. Item tooltips start on **All factions** and have a separate setting under **Options → AddOns → MobLog → Inventory factions in item tooltips**. The shared bank is available in either mode. Older records without a known faction remain visible under **All factions**. Log in once on those characters to record their faction.
+
+<h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Plan your profession materials</h2>
+
+Select a recipe in your profession window and click **Plan materials** below its ingredients. Set the number of crafts and add any other recipes you are planning. Click a recipe to see its ingredients or choose **Entire plan** to total shared materials across recipes.
+
+The material list shows what you need, what is in your bags, what you can collect from recorded storage, and what is missing. Hover an ingredient for the character, storage location, scan time, and any transfer restrictions. Choose **Track missing** to follow shortages under **Farm goals**. Right-click a material to open its drop and gathering sources.
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Return to your gathering and fishing spots</h2>
 
@@ -100,24 +106,26 @@ Right-click a marker to edit it or change its creature link. Shift + right-click
 
 Use **Add note** to keep a separate reminder on an individual NPC variant, including undiscovered catalog entries. The first line appears in the creature details. Open **Notes** to edit the full text.
 
+![The parchment Personal note editor opened for a creature in the bestiary](https://media.forgecdn.net/attachments/2308/870/screenshot-2026-11-30-232250-png.png)
+
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Explore your recorded areas</h2>
 
 **Areas** groups your personal encounters by zone, with local kills and sightings alongside account-wide ranks. Creature entries show **Your discoveries** at your character's recorded encounter positions and **Known locations** from the catalog. Use **Your encounters** and **Known habitats** when filtering by location. Supported locations open the map and can place a waypoint when precise coordinates are available. Character breakdowns show who recorded sightings and kills.
 
-![The Areas tab displaying Silverpine Forest, with local encounters and kill counts per creature](https://media.forgecdn.net/attachments/2255/762/screenshot-2026-11-22-135755-png.png)
+![The Areas tab showing recorded zones and a breakdown of creature sightings, kills, and ranks for Undercity](https://media.forgecdn.net/attachments/2308/868/screenshot-2026-11-30-232327-png.png)
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Review your session</h2>
 
 **Session** shows kills by NPC, new creature discoveries, observed loot quantities, and new ranks in four panels. Open it with `/ml session` to review what you recorded since login or UI reload. The bestiary keeps your account-wide history after the session ends.
 
-![The Session report with recorded kills by NPC and the account-wide rank tooltip](https://media.forgecdn.net/attachments/2255/763/screenshot-2026-11-22-135745-png.png)
+![The two-column Session report with panels for kills, new discoveries, observed loot, and ranks unlocked](https://media.forgecdn.net/attachments/2308/867/screenshot-2026-11-30-232340-png.png)
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Install for your client</h2>
 
 | Client | Download | Folders to extract |
 | --- | --- | --- |
-| WoW Retail | `MobLog-1.23.zip` | `MobLog` and `MobLog_TrinityDB` |
-| WoW Forever | `MobLog-1.23-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
+| WoW Retail | `MobLog-1.24.zip` | `MobLog` and `MobLog_TrinityDB` |
+| WoW Forever | `MobLog-1.24-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
 
 Extract both folders into `_retail_/Interface/AddOns/` for Retail or `_forever_/Interface/AddOns/` for Forever, then fully restart WoW. Updating preserves your existing records and preferences within each client. Type `/moblog` or `/ml`, or click the MobLog minimap button to open your journal. The catalog is included and works without external addons. The interface is in English, and available creature, item, and location names follow your game client's language.
 

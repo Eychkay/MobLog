@@ -35,8 +35,7 @@ local itemCountInk = { 0.94, 0.85, 0.67 }
 
 local function OwnerName(owner)
     if owner == "shared" then return ML.InventoryBankName() end
-    local character = ML.db.characters[owner]
-    return character and (character.name .. (character.realm and (" - " .. character.realm) or "")) or "Unknown character"
+    return ML.CharacterDisplayName(owner, " - ") or "Unknown character"
 end
 
 local function InventoryText(ui, parent, size, x, y, width, height, color)

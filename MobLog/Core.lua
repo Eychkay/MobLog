@@ -309,6 +309,7 @@ SlashCmdList.MOBLOG = function(text)
     if text == "share" then ML.OpenSharing()
     elseif text == "tracker" then ML.ToggleHuntTracker()
     elseif text == "session" then ML.OpenSessionReport()
+    elseif text == "plan" then ML.OpenCraftingPlans()
     elseif text == "add" then ML.ConfirmTarget()
     elseif text == "repair" then
         ML.RepairNames(true)
