@@ -19,6 +19,10 @@ import import_att as att
 CACHE = Path(__file__).parent / 'source/att'
 OUT = ROOT / 'MobLog_ForeverDB'
 CATEGORIES = ('Instances', 'Zones', 'WorldDrops', 'ExpansionFeatures', 'Holidays')
+RAID_CLEAR_ACHIEVEMENTS = {
+    62034,  # Hyjal Summit
+    62035,  # The Barrow Deeps
+}
 
 
 def lua(value):
@@ -94,6 +98,16 @@ def build(fetch=False):
         if kind == 'Encounter':
             owners.update(att.numbers(fields.get('crs')))
             bosses.update(owners)
+        if kind == 'AchievementCriteria' and fields.get('achID') in RAID_CLEAR_ACHIEVEMENTS:
+            providers = fields.get('providers')
+            if isinstance(providers, att.Table):
+                for provider in providers.values:
+                    if not isinstance(provider, att.Table) or len(provider.values) != 2:
+                        continue
+                    provider_type, npc = provider.values
+                    if provider_type == 'n' and att.integer(npc):
+                        owners.add(npc)
+                        bosses.add(npc)
         for npc in owners:
             npcs.add(npc)
             habitats[npc].update(explicit_maps or local_maps)

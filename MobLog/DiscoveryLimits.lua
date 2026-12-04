@@ -19,7 +19,7 @@ ML.DiscoveryPopulations = {
         [15]=4541,
     },
     forever = {
-        all=4864,
+        all=4884,
         rare=367,
         elite=695,
         [1]=607,

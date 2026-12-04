@@ -70,3 +70,42 @@ function Style.TabMark(button)
     mark:Hide()
     return mark
 end
+
+function Style.ScrollRows(parent, width, height, stride, create, bind)
+    local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
+    scroll:SetSize(width, height)
+    local content = CreateFrame("Frame", nil, scroll)
+    content:SetSize(width - 3, 1)
+    scroll:SetScrollChild(content)
+    local entries, rows = {}, {}
+    local function Draw()
+        if not scroll:IsVisible() then return end
+        local first = math.floor(scroll:GetVerticalScroll() / stride) + 1
+        for i = 1, math.ceil(height / stride) + 1 do
+            local entry = entries[first + i - 1]
+            local row = rows[i]
+            if entry then
+                if not row then
+                    row = create(content, width - 3, stride - 3)
+                    rows[i] = row
+                end
+                if row.entry ~= entry and GameTooltip:IsOwned(row) then GameTooltip:Hide() end
+                row.entry = entry
+                row:SetPoint("TOPLEFT", 0, -(first + i - 2) * stride)
+                bind(row, entry)
+                row:Show()
+            elseif row then
+                if GameTooltip:IsOwned(row) then GameTooltip:Hide() end
+                row:Hide()
+            end
+        end
+    end
+    scroll:HookScript("OnVerticalScroll", Draw)
+    function scroll:Fill(values)
+        entries = values
+        content:SetHeight(math.max(1, #entries * stride))
+        ML.SetViewScroll(self, self:GetVerticalScroll())
+        Draw()
+    end
+    return scroll
+end

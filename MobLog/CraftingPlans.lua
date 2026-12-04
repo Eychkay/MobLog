@@ -3,6 +3,7 @@
 local _, ML = ...
 local Style = ML.JournalStyle
 local view
+local outputLookup = setmetatable({}, { __mode = "k" })
 
 local function Plan(player)
     if type(player) ~= "string" then return end
@@ -19,6 +20,26 @@ local function Read(method, ...)
     if type(method) ~= "function" then return end
     local ok, value = pcall(method, ...)
     if ok then return ML.Public(value) end
+end
+
+local function ResolveOutputItem(recipe, schematic)
+    if recipe.outputItemID then return recipe.outputItemID end
+    local api = C_TradeSkillUI
+    if not api then return end
+    local now = GetTime()
+    if outputLookup[recipe] and now - outputLookup[recipe] < 2 then return end
+    outputLookup[recipe] = now
+
+    schematic = schematic or Read(api.GetRecipeSchematic, recipe.id, false)
+    local id = type(schematic) == "table" and ML.Public(schematic.outputItemID)
+    if type(id) ~= "number" or id <= 0 then
+        local output = Read(api.GetRecipeOutputItemData, recipe.id)
+        id = type(output) == "table" and ML.Public(output.itemID)
+    end
+    if type(id) == "number" and id > 0 then
+        recipe.outputItemID = id
+        return id
+    end
 end
 
 local function ReadRecipe(id)
@@ -91,20 +112,33 @@ local function ReadRecipe(id)
     end
     if #recipe.slots == 0 then return nil, "The recipe has no required item materials." end
     recipe.key = table.concat(signature, ",")
+    ResolveOutputItem(recipe, schematic)
     return recipe
 end
 
-local function ItemName(id, request)
+local function LoadedItemName(id, request)
     return ML.LocalItemName(id)
         or Read(C_Item and C_Item.GetItemNameByID, id)
         or (request and ML.LocalItemName(id, true))
-        or ("Item #" .. id)
+end
+
+local function ItemName(id, request)
+    return LoadedItemName(id, request) or ("Item #" .. id)
+end
+
+local function RankedReagentName(id, name)
+    local quality = Read(C_TradeSkillUI and C_TradeSkillUI.GetItemReagentQualityByItemInfo, id)
+    return type(quality) == "number" and quality > 0 and (name .. " · Rank " .. quality) or name
 end
 
 local function ReagentName(id, request)
-    local name = ItemName(id, request)
-    local quality = Read(C_TradeSkillUI and C_TradeSkillUI.GetItemReagentQualityByItemInfo, id)
-    return type(quality) == "number" and quality > 0 and (name .. " · Rank " .. quality) or name
+    return RankedReagentName(id, ItemName(id, request))
+end
+
+function ML.CraftingAuctionItem(id)
+    local name = LoadedItemName(id, true)
+    return name, RankedReagentName(id, name or ("Item #" .. id)),
+        Read(C_Item and C_Item.GetItemIconByID, id)
 end
 
 local function MaterialNeeds(recipes)
@@ -137,6 +171,28 @@ end
 
 local function Stock(entry, locations, player)
     entry.bags, entry.fetch, entry.sources = 0, 0, {}
+    local getItemCount = C_Item and C_Item.GetItemCount or GetItemCount
+    local liveBags = Read(getItemCount, entry.id, false, false, false, false)
+    if type(liveBags) == "number" and liveBags >= 0 then
+        -- Item counts include equipped copies. Only inventory materials can cover a plan.
+        local inventoryType = Read(C_Item and C_Item.GetItemInventoryTypeByID, entry.id)
+        if liveBags > 0 and type(inventoryType) == "number" and inventoryType > 0 then
+            for slot = INVSLOT_FIRST_EQUIPPED or 1, INVSLOT_LAST_EQUIPPED or 19 do
+                if Read(GetInventoryItemID, "player", slot) == entry.id then
+                    liveBags = math.max(0, liveBags - 1)
+                end
+            end
+        end
+        entry.bags = liveBags
+        if liveBags > 0 then
+            entry.sources[1] = {
+                location = { owner = player, kind = "bags", count = liveBags },
+                usable = liveBags, live = true,
+            }
+        end
+    else
+        liveBags = nil
+    end
     local characters = ML.db.characters
     local realm = not ML.IsForever and RealmKey(characters[player])
     local unbound
@@ -144,8 +200,12 @@ local function Stock(entry, locations, player)
         local owner, kind = location.owner, location.kind
         local count, note = 0, nil
         if owner == player and kind == "bags" then
-            entry.bags = entry.bags + location.count
-            count = location.count
+            if liveBags == nil then
+                entry.bags = entry.bags + location.count
+                count = location.count
+            else
+                count = nil
+            end
         elseif kind == "shared" or (owner == player and kind == "bank") then
             count = location.count
             entry.fetch = entry.fetch + count
@@ -175,45 +235,56 @@ local function Stock(entry, locations, player)
         else
             note = "Equipped"
         end
-        entry.sources[#entry.sources + 1] = { location = location, usable = count, note = note }
+        if count ~= nil then
+            entry.sources[#entry.sources + 1] = { location = location, usable = count, note = note }
+        end
     end
     entry.missing = math.max(0, entry.need - entry.bags - entry.fetch)
 end
 
-local function ScrollRows(parent, width, height, stride, create, bind)
-    local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
-    scroll:SetSize(width, height)
-    local content = CreateFrame("Frame", nil, scroll)
-    content:SetSize(width - 3, 1)
-    scroll:SetScrollChild(content)
-    local entries, rows = {}, {}
-    local function Draw()
-        if not scroll:IsVisible() then return end
-        local first = math.floor(scroll:GetVerticalScroll() / stride) + 1
-        for i = 1, math.ceil(height / stride) + 1 do
-            local entry = entries[first + i - 1]
-            local row = rows[i]
-            if entry then
-                if not row then
-                    row = create(content, width - 3, stride - 3)
-                    rows[i] = row
-                end
-                if row.entry ~= entry and GameTooltip:IsOwned(row) then GameTooltip:Hide() end
-                row.entry = entry
-                row:SetPoint("TOPLEFT", 0, -(first + i - 2) * stride)
-                bind(row, entry)
-                row:Show()
-            elseif row then row:Hide() end
+function ML.GetCraftingAuctionSections()
+    local sections = {}
+    if not ML.db then return sections end
+    local player = ML.InventoryPlayer()
+    local plan = Plan(player)
+    local recipes = plan and plan.recipes
+    if not recipes or #recipes == 0 then return sections end
+
+    local selected = math.max(1, math.min(view and view.selected or 1, #recipes))
+    local index = ML.InventoryIndex()
+    local available = {}
+
+    local function AddSection(recipe, isSelected)
+        local needs, waiting = MaterialNeeds({ recipe })
+        local section = { recipe = recipe, selected = isSelected, waiting = waiting, materials = {}, missing = 0 }
+        for id, quantity in pairs(needs) do
+            local stock = index[id]
+            if available[id] == nil then
+                local entry = { id = id, need = quantity }
+                Stock(entry, stock and stock.locations, player)
+                available[id] = entry.bags + entry.fetch
+            end
+            local covered = math.min(available[id], quantity)
+            available[id] = available[id] - covered
+            local missing = quantity - covered
+            if missing > 0 then section.missing = section.missing + 1 end
+            section.materials[#section.materials + 1] = {
+                id = id, name = ItemName(id), icon = stock and stock.icon,
+                need = quantity, covered = covered, missing = missing,
+            }
         end
+        table.sort(section.materials, function(a, b)
+            if a.name == b.name then return a.id < b.id end
+            return a.name < b.name
+        end)
+        sections[#sections + 1] = section
     end
-    scroll:HookScript("OnVerticalScroll", Draw)
-    function scroll:Fill(values)
-        entries = values
-        content:SetHeight(math.max(1, #entries * stride))
-        ML.SetViewScroll(self, self:GetVerticalScroll())
-        Draw()
+
+    AddSection(recipes[selected], true)
+    for i, recipe in ipairs(recipes) do
+        if i ~= selected then AddSection(recipe, false) end
     end
-    return scroll
+    return sections
 end
 
 local function AddRecipe(id, open)
@@ -229,6 +300,7 @@ local function AddRecipe(id, open)
         if existing.key == recipe.key then
             view.selected = i
             existing.crafts = math.min(existing.crafts + 1, 9999)
+            existing.outputItemID = recipe.outputItemID or existing.outputItemID
             view.crafts:ClearFocus()
             ML.RefreshCraftingPlans()
             return
@@ -241,6 +313,7 @@ local function AddRecipe(id, open)
 end
 
 function ML.RefreshCraftingPlans()
+    if ML.RefreshCraftingAuction then ML.RefreshCraftingAuction() end
     if not view or not view.frame:IsVisible() then return end
     local player = ML.InventoryPlayer()
     local plan = Plan(player)
@@ -349,12 +422,25 @@ function ML.BuildCraftingPlans(parent, ui)
     local materials
     materials, view.materialTitle = Panel("Materials for the plan", 316, 556)
     view.empty = Label(recipes, "Open a profession and add a recipe to start.", 14, -62, 222, 12, true)
-    view.recipes = ScrollRows(recipes, 224, 225, 35, function(content, w, h)
+    view.recipes = Style.ScrollRows(recipes, 224, 225, 35, function(content, w, h)
         local row = Row(content, w, h)
+        row.icon:SetSize(24, 24)
         row.title = Label(row, "", 34, -9, 144)
         row.title:SetWordWrap(false)
         row.count = Label(row, "", 180, -9, 32, 11)
         row.count:SetJustifyH("RIGHT")
+        row:SetScript("OnEnter", function(self)
+            local recipe = self.entry
+            local id = ResolveOutputItem(recipe)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            if id then
+                pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. id)
+            elseif GameTooltip.SetRecipeResultItem then
+                pcall(GameTooltip.SetRecipeResultItem, GameTooltip, recipe.id)
+            end
+            if GameTooltip:NumLines() == 0 then GameTooltip:SetText(recipe.name) end
+            GameTooltip:Show()
+        end)
         row:SetScript("OnClick", function(self)
             for i, recipe in ipairs(view.plan.recipes) do if recipe == self.entry then view.selected = i; break end end
             view.crafts:ClearFocus()
@@ -366,7 +452,16 @@ function ML.BuildCraftingPlans(parent, ui)
         end)
         return row
     end, function(row, recipe)
-        row.title:SetText(recipe.name); row.icon:SetTexture(recipe.icon); row.count:SetText("×" .. recipe.crafts)
+        local id = ResolveOutputItem(recipe)
+        local getInfo = C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
+        local icon
+        if id and getInfo then
+            local ok, _, _, _, _, result = pcall(getInfo, id)
+            if ok then icon = ML.Public(result) end
+        end
+        row.icon:SetTexture(icon or (recipe.icon and recipe.icon > 0 and recipe.icon) or 134400)
+        row.title:SetText(recipe.name)
+        row.count:SetText("×" .. recipe.crafts)
         Style.SelectRow(row, view.plan.recipes[view.selected] == recipe)
     end)
     view.recipes:SetPoint("TOPLEFT", 12, -43)
@@ -414,7 +509,7 @@ function ML.BuildCraftingPlans(parent, ui)
         local label = Label(materials, name, 12 + columns[i], -60, 59, 11, true)
         label:SetJustifyH("RIGHT")
     end
-    view.materials = ScrollRows(materials, 502, 240, 32, function(content, w, h)
+    view.materials = Style.ScrollRows(materials, 502, 240, 32, function(content, w, h)
         local row = Row(content, w, h)
         row.title = Label(row, "", 34, -8, 177)
         row.title:SetWordWrap(false)
@@ -435,7 +530,7 @@ function ML.BuildCraftingPlans(parent, ui)
             for i, source in ipairs(entry.sources) do
                 if i > 18 then GameTooltip:AddLine("Open the inventory to see more locations."); break end
                 local loc = source.location
-                GameTooltip:AddDoubleLine(ML.InventoryOwnerLabel(loc.owner), loc.count .. " recorded")
+                GameTooltip:AddDoubleLine(ML.InventoryOwnerLabel(loc.owner), loc.count .. (source.live and " now" or " recorded"))
                 local detail = ML.InventoryLocationName(loc)
                 if source.usable < loc.count then
                     local availability = source.usable > 0 and (source.usable .. " available") or "Unavailable for this craft"
@@ -482,8 +577,8 @@ function ML.BuildCraftingPlans(parent, ui)
         ML.RefreshCraftingPlans()
     end)
     view.clear:SetPoint("BOTTOMRIGHT", -12, 13)
-    ML.BuildFooterNote(page, ui.Text, "Required reagents for your planned crafts. Hover a material to see recorded locations.",
-        "Bags shows your last bag scan. Collect includes recorded bank stock and eligible alts. Recheck old storage scans and transferability before crafting. Choose one variant for each variable reagent slot.")
+    ML.BuildFooterNote(page, ui.Text, "Required reagents for your planned crafts. Hover a material to see its locations.",
+        "Bags uses your current bag count when available. Collect includes recorded bank stock and eligible alts. Recheck old storage scans and transferability before crafting. Choose one variant for each variable reagent slot.")
     page:SetScript("OnShow", ML.RefreshCraftingPlans)
     page:SetScript("OnHide", function()
         view.variants:CloseMenu(); view.filter:CloseMenu()

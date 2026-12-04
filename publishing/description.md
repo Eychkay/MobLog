@@ -4,7 +4,7 @@
 
 Build your own bestiary as you explore Azeroth. Keep track of the creatures you meet, the loot you find, and the places worth coming back to.
 
-**New in 1.24.** Plan several profession recipes, see which ingredients you already have across your characters, and turn shortages into farm goals. Open **Crafting plans** under **Items**, or start from **Plan materials** in the profession window.
+**New in 1.25.** Take your crafting plans to the Auction House. Open the **MobLog** tab to see which ingredients are still missing, click a material to search, and use **Buy** to open WoW’s purchase view. The Forever bestiary catalog also adds 20 raid bosses from The Barrow Deeps and Hyjal Summit.
 
 [Choose your client on CurseForge](https://www.curseforge.com/wow/addons/moblog/files/all) · [See more screenshots](https://www.curseforge.com/wow/addons/moblog/gallery)
 
@@ -15,6 +15,8 @@ Build your own bestiary as you explore Azeroth. Keep track of the creatures you 
 Type `/ml` and open **Mobs → Album**. Pick a creature to see its interactive 3D model, recorded encounters, loot, and locations on a parchment double-page spread. Switch to **List** when you want to search or filter by name, NPC ID, classification, or area.
 
 Your journal keeps sightings and kills across characters on the same client. The bundled catalog adds known habitats and possible drops, shown separately from your encounters and personal loot statistics.
+
+The Forever catalog includes NPC IDs for all eight bosses in The Barrow Deeps and 12 of the 13 encounters in Hyjal Summit. Search for them by NPC ID. MobLog uses names and loot supplied by the game for your personal records.
 
 ![Four creature cards in the bestiary album, with portraits, recorded kills, and discovery dates](https://media.forgecdn.net/attachments/2255/767/screenshot-2026-11-22-135653-png.png)
 
@@ -86,6 +88,8 @@ Select a recipe in your profession window and click **Plan materials** below its
 
 The material list shows what you need, what is in your bags, what you can collect from recorded storage, and what is missing. Hover an ingredient for the character, storage location, scan time, and any transfer restrictions. Choose **Track missing** to follow shortages under **Farm goals**. Right-click a material to open its drop and gathering sources.
 
+In the Auction House, open **MobLog** to see ingredients grouped by recipe. The selected recipe gets first use of shared stock, and covered ingredients are dimmed. Click a missing material to see its auctions. Choose an auction or enter a commodity quantity, then click **Buy** and review the purchase in WoW’s own window. Bag counts use live data when available, while bank and alt counts use recorded scans.
+
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Return to your gathering and fishing spots</h2>
 
 Mine ore, gather herbs, or reel in a catch to mark the approximate spot on your world map and minimap. Hover over a marker to see your last gather or catch, the number of times you gathered or fished there, and how much of each item you found. Fishing spots use your character's position when the fishing loot appears.
@@ -124,8 +128,8 @@ Use **Add note** to keep a separate reminder on an individual NPC variant, inclu
 
 | Client | Download | Folders to extract |
 | --- | --- | --- |
-| WoW Retail | `MobLog-1.24.zip` | `MobLog` and `MobLog_TrinityDB` |
-| WoW Forever | `MobLog-1.24-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
+| WoW Retail | `MobLog-1.25.zip` | `MobLog` and `MobLog_TrinityDB` |
+| WoW Forever | `MobLog-1.25-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
 
 Extract both folders into `_retail_/Interface/AddOns/` for Retail or `_forever_/Interface/AddOns/` for Forever, then fully restart WoW. Updating preserves your existing records and preferences within each client. Type `/moblog` or `/ml`, or click the MobLog minimap button to open your journal. The catalog is included and works without external addons. The interface is in English, and available creature, item, and location names follow your game client's language.
 
