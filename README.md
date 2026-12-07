@@ -6,10 +6,10 @@ includes an optional bundled creature/loot catalog for discoveries still ahead.
 
 ## Install and open
 
-Copy **MobLog** and **MobLog_TrinityDB** from **MobLog-1.25.zip** into
+Copy **MobLog** and **MobLog_TrinityDB** from **MobLog-1.26.zip** into
 World of Warcraft/_retail_/Interface/AddOns/. Restart WoW after updating.
 For Forever, install **MobLog** and **MobLog_ForeverDB** from
-**MobLog-1.25-Forever.zip** into `_forever_/Interface/AddOns/`.
+**MobLog-1.26-Forever.zip** into `_forever_/Interface/AddOns/`.
 Use the package matching your client. Each package contains two addon folders. No external addon or library is
 needed. Personal records and preferences are preserved.
 
@@ -54,10 +54,16 @@ by item name or ID. Use the category tabs and their detail filters to browse
 weapons, armor slots, and other item types. Filter by character or storage
 and select an item to see quantities, storage locations, and when they were
 checked. The coin balance follows the character and faction filters.
-Click it to see the breakdown by character and shared bank. Item tooltips show
+Hover or click it to see the breakdown by character and shared bank. Item tooltips show
 totals for each recorded character and quantities by storage location, including
 recorded bank tabs. The shared bank is listed once. Toggle this under
 **Show inventory counts on item tooltips**.
+
+Use the **List** or **Grid** dropdown under **Recorded items** to change the
+layout. MobLog remembers your choice. Select **On cooldown** to show items with
+an active cooldown. MobLog records cooldowns reported by WoW for items carried
+or equipped on the current character. A recorded cooldown continues to count
+down in My inventory after you switch characters.
 
 **My inventory** defaults to **Own faction**. Choose **All factions** to include
 every recorded character. Character names use class colors, and opposing
@@ -217,6 +223,19 @@ from Search index complete: failed or unavailable responses can leave names or
 rarities unresolved. Retry missing checks them again. The total is not reduced
 to manufacture 100 percent; numeric ID searches still work without readable names.
 
+## Session history and gold
+
+Open **Session** with `/ml session` to see current kills, discoveries, observed
+loot, rank unlocks, and gold changes. Sessions are saved when you log out or
+reload. In **History**, choose **Per session** to compare up to 12 sessions per
+page and click a session to see its carried gold over time. **All sessions**
+shows cumulative net gold across recorded sessions for the selected characters.
+
+**By source** breaks down recorded gold inflow. Click **Open-world loot** or
+**Dungeon loot** to expand the recorded zones or dungeons. **By location** shows
+money in, money out, and net by the place where your balance changed. Unmatched
+inflow appears under **Other**. Mail and bank movements may include transfers.
+
 ## Tracking and collection
 
 - Open world: readable selected targets, nameplates, mouseover and focus can
@@ -270,4 +289,4 @@ The Forever catalog uses separate creature, loot and map references. Coverage is
 incomplete: some names and creature details require a personal encounter before
 the game can supply them. Instances remain loot-based only.
 
-[Current changelog](publishing/changelog-1.25.md) · [Current release notes](publishing/release-notes-1.25.md)
+[Current changelog](publishing/changelog-1.26.md) · [Current release notes](publishing/release-notes-1.26.md)

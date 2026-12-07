@@ -4,7 +4,7 @@
 
 Build your own bestiary as you explore Azeroth. Keep track of the creatures you meet, the loot you find, and the places worth coming back to.
 
-**New in 1.25.** Take your crafting plans to the Auction House. Open the **MobLog** tab to see which ingredients are still missing, click a material to search, and use **Buy** to open WoW’s purchase view. The Forever bestiary catalog also adds 20 raid bosses from The Barrow Deeps and Hyjal Summit.
+**New in 1.26.** See where your gold came from in **Session History**, compare recent sessions, or follow your cumulative net gold across all recorded sessions. **My inventory** adds a saved **List** or **Grid** layout and shows active item cooldowns recorded on your characters.
 
 [Choose your client on CurseForge](https://www.curseforge.com/wow/addons/moblog/files/all) · [See more screenshots](https://www.curseforge.com/wow/addons/moblog/gallery)
 
@@ -60,7 +60,7 @@ Hover over a recorded NPC to see sightings, kill totals, rank progress, and hunt
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Look up loot and build a wishlist</h2>
 
-Each NPC variant keeps its own loot history. Compare **Observed drops** and **Not observed drops**, with quantities and personal drop percentages for your observations. In **Items → Item catalog**, search by name or ID, filter by rarity or area, and use **Observed sources** or **Possible sources** to jump to a creature. Retail and Forever have separate bundled catalogs. Retail links 31,375 item IDs to possible creature sources.
+Each NPC variant keeps its own loot history. Compare **Observed drops** and **Not observed drops**, with quantities and personal drop percentages for your observations. In **Items → Item catalog**, search by name or ID, filter by rarity or area, and use **Observed sources** or **Possible sources** to jump to a creature. Materials you have both looted and gathered can appear in **Observed drops** and **Gathered items**. Retail and Forever have separate bundled catalogs. Retail links 31,375 item IDs to possible creature sources.
 
 ![The Item Catalog showing observed drops, gathered items, and the selected item's recorded sources and inventory count](https://media.forgecdn.net/attachments/2308/869/screenshot-2026-11-30-232308-png.png)
 
@@ -70,13 +70,15 @@ Use **Prepare search** to fetch missing item names and rarities in batches. Prep
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Find items across your characters</h2>
 
-**Which character has that item?** Search by name or ID under **Items → My inventory**. Select an item to see recorded quantities in each character's bags, equipped gear, and bank. Click the coin display for a breakdown of gold, silver, and copper by character, including the shared bank where available.
+**Which character has that item?** Search by name or ID under **Items → My inventory**. Select an item to see recorded quantities in each character's bags, equipped gear, and bank. Hover over the coin display for a gold overview or click it for the full breakdown, including the shared bank where available.
 
 ![My inventory with item category tabs, storage and faction filters, a recorded bank location, and the coin display](https://media.forgecdn.net/attachments/2308/866/screenshot-2026-11-30-232405-png.png)
 
 *Log in on each character to record their bags, gear, and carried money. Open their bank to record its contents.*
 
 Choose a category such as **Gear**, **Consumables**, or **Materials**. In **Gear**, choose **Weapons**, **Armor**, or **Accessories**, then narrow the list by weapon type or equipment slot. The **Storage** dropdown limits item counts and locations to the selected storage. The coin display follows the character and faction choices.
+
+Under **Recorded items**, switch between **List** and an icon **Grid**. MobLog saves the layout automatically. Use **On cooldown** to filter items with recorded cooldowns. Hover over an item to see which characters have an active timer. A timer recorded from a carried or equipped item keeps counting down after you change characters.
 
 Check the last scan time next to each recorded location. **View drop sources** opens the catalog, and **In inventory** takes you back to your holdings. Item tooltips show each character's recorded total and how much is in bags, equipped, or on each recorded bank tab. The shared bank is listed once where available. The display is on by default and can be toggled with **Show inventory counts on item tooltips**. Each client keeps its own inventory history.
 
@@ -120,7 +122,11 @@ Use **Add note** to keep a separate reminder on an individual NPC variant, inclu
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Review your session</h2>
 
-**Session** shows kills by NPC, new creature discoveries, observed loot quantities, and new ranks in four panels. Open it with `/ml session` to review what you recorded since login or UI reload. The bestiary keeps your account-wide history after the session ends.
+Open **Session** with `/ml session` to review kills, discoveries, observed loot, rank unlocks, and gold changes since login or UI reload. MobLog saves sessions when you log out or reload.
+
+In **History**, choose **Per session** to compare up to 12 sessions per page. Click a session to see how much gold you were carrying over time. Switch to **All sessions** for a cumulative net gold chart across the recorded history. Use the character filter to focus on one character.
+
+**By source** shows recorded gold inflow from loot, quests, vendor sales, auctions, and other sources. Expand **Open-world loot** or **Dungeon loot** to see individual zones or dungeons. **By location** shows money in, money out, and net for each recorded place. Inflow without a matched source appears as **Other**. Mail and bank movements may include transfers.
 
 ![The two-column Session report with panels for kills, new discoveries, observed loot, and ranks unlocked](https://media.forgecdn.net/attachments/2308/867/screenshot-2026-11-30-232340-png.png)
 
@@ -128,8 +134,8 @@ Use **Add note** to keep a separate reminder on an individual NPC variant, inclu
 
 | Client | Download | Folders to extract |
 | --- | --- | --- |
-| WoW Retail | `MobLog-1.25.zip` | `MobLog` and `MobLog_TrinityDB` |
-| WoW Forever | `MobLog-1.25-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
+| WoW Retail | `MobLog-1.26.zip` | `MobLog` and `MobLog_TrinityDB` |
+| WoW Forever | `MobLog-1.26-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
 
 Extract both folders into `_retail_/Interface/AddOns/` for Retail or `_forever_/Interface/AddOns/` for Forever, then fully restart WoW. Updating preserves your existing records and preferences within each client. Type `/moblog` or `/ml`, or click the MobLog minimap button to open your journal. The catalog is included and works without external addons. The interface is in English, and available creature, item, and location names follow your game client's language.
 

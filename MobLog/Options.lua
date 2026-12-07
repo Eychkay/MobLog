@@ -21,18 +21,24 @@ function ML.RegisterOptions()
             else ML.ScanVisibleUnits() end
             if ML.Refresh then ML.Refresh() end
         end)
-    Settings.CreateCheckbox(category, setting, tooltip)
+    Settings.CreateCheckbox(category, setting, function()
+        local mode = ML.InstanceLootOnly() and "Current mode: loot only in this instance."
+            or ML.TargetOnlySeen() and "Current mode: target-only sightings."
+            or "Current mode: passive sightings enabled."
+        return mode .. "\n\n" .. tooltip
+    end)
     local citySetting = Settings.RegisterProxySetting(category, "MobLog_AutoTargetOnlyCities", Settings.VarType.Boolean,
-        "Automatically use target-only sightings in capital cities", false,
+        "Target-only in capitals", false,
         function() return ML.db.options.autoTargetOnlyCities == true end,
         function(value)
             ML.db.options.autoTargetOnlyCities = value
             ML.UpdateCitySightings(true)
         end)
-    Settings.CreateCheckbox(category, citySetting,
-        "Temporarily restrict Seen records to selected targets in supported capital cities and major expansion hubs. " ..
-        "This can reduce passive NPC processing in crowded cities. Your normal sighting preference is restored when you leave. " ..
-        "Ordinary inns do not activate this option. Disabled by default and saved account-wide. Kill tracking is unchanged.")
+    Settings.CreateCheckbox(category, citySetting, function()
+        return ML.CitySightingsStatus() .. "\n\n" ..
+            "Only mark NPCs as Seen when you target them in supported capital cities and major hubs. " ..
+            "Your usual sighting preference resumes when you leave. Kill tracking is unchanged."
+    end)
     local tooltipSetting = Settings.RegisterProxySetting(category, "MobLog_NPCTooltip", Settings.VarType.Boolean,
         "Show MobLog details in NPC tooltips", true,
         function() return ML.db.options.npcTooltip ~= false end,

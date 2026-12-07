@@ -5,6 +5,8 @@ local _, ML = ...
 local frame = CreateFrame("Frame")
 local character, bankOpen, pending, index
 local dirty = {}
+local carriedItems = {}
+local CooldownClock = GetServerTime or time
 
 local function Store()
     if not ML.db then return end
@@ -48,13 +50,14 @@ local function ScanBags()
         for _, item in ipairs(found) do items[#items + 1] = item end
     end
     local reagent = bags and bags.ReagentBag
-    if not ML.IsForever and reagent and reagent > last then
+    if type(reagent) == "number" and reagent > last then
         local found = ScanBag(reagent)
         if not found then return end
         for _, item in ipairs(found) do items[#items + 1] = item end
     end
     return { stamp = time(), groups = { { items = items } } }
 end
+ML.ScanCarriedBags = ScanBags
 
 local function ScanEquipment()
     local items = {}
@@ -109,17 +112,72 @@ local function ScanSharedMoney(bankType)
     return ScanMoney(C_Bank.FetchDepositedMoney(bankType))
 end
 
+local function IndexCarriedItems(saved)
+    wipe(carriedItems)
+    for _, kind in ipairs({ "bags", "equipment" }) do
+        local snapshot = saved[kind]
+        for _, group in ipairs(snapshot and snapshot.groups or {}) do
+            for _, item in ipairs(group.items) do carriedItems[item.id] = true end
+        end
+    end
+end
+
+local function ScanCooldowns(saved)
+    local read = C_Item and C_Item.GetItemCooldown or GetItemCooldown
+    if not read then return end
+    local now, server = GetTime(), CooldownClock()
+    local gcd = C_Spell and C_Spell.GetSpellCooldown and ML.Public(C_Spell.GetSpellCooldown(61304))
+    local gcdStart = gcd and ML.Public(gcd.startTime)
+    local gcdDuration = gcd and ML.Public(gcd.duration)
+    local timers = saved.itemCooldowns or {}
+    local changed
+    for id, expires in pairs(timers) do
+        if expires <= server then timers[id], changed = nil, true end
+    end
+    for id in pairs(carriedItems) do
+        local start, duration, enabled = read(id)
+        start, duration, enabled = ML.Public(start), ML.Public(duration), ML.Public(enabled)
+        local globalCooldown = start == gcdStart and duration == gcdDuration and gcdDuration and gcdDuration > 0
+        if type(start) == "number" and type(duration) == "number" and enabled ~= nil and not globalCooldown then
+            local expires
+            if start > 0 and duration > 0 then
+                if enabled == true or enabled == 1 then
+                    local endTime = math.floor(server + (start + duration - now) + 0.5)
+                    if endTime > server then expires = endTime end
+                else
+                    expires = timers[id]
+                end
+            end
+            local previous = timers[id]
+            if expires ~= previous and (not expires or not previous or math.abs(expires - previous) > 1) then
+                timers[id], changed = expires, true
+            end
+        end
+    end
+    saved.itemCooldowns = next(timers) and timers or nil
+    return changed
+end
+
 local function Flush()
     pending = false
     local store = Store()
     if not character or not store then return end
-    if InCombatLockdown() then return end
     local saved = store.characters[character] or {}
     store.characters[character] = saved
+    if InCombatLockdown() then
+        if dirty.cooldowns then
+            dirty.cooldowns = nil
+            if ScanCooldowns(saved) and ML.RefreshInventoryCooldowns then ML.RefreshInventoryCooldowns() end
+        end
+        return
+    end
     local itemsChanged = dirty.bags or dirty.equipment or dirty.bank
     local moneyChanged = dirty.money or dirty.sharedMoney
     if dirty.bags then saved.bags = ScanBags() or saved.bags end
     if dirty.equipment then saved.equipment = ScanEquipment() or saved.equipment end
+    if dirty.bags or dirty.equipment then IndexCarriedItems(saved) end
+    local cooldownsChanged
+    if dirty.cooldowns or dirty.bags or dirty.equipment then cooldownsChanged = ScanCooldowns(saved) end
     if dirty.money and GetMoney then saved.money = ScanMoney(GetMoney()) or saved.money end
     if dirty.bank and bankOpen and Enum and Enum.BankType then
         saved.bank = ScanBank(Enum.BankType.Character) or saved.bank
@@ -137,6 +195,7 @@ local function Flush()
     elseif moneyChanged and ML.RefreshInventoryGold then
         ML.RefreshInventoryGold()
     end
+    if cooldownsChanged and not itemsChanged and ML.RefreshInventoryCooldowns then ML.RefreshInventoryCooldowns() end
 end
 
 local function Schedule()
@@ -156,10 +215,13 @@ frame:SetScript("OnEvent", function(_, event, success)
         end
         return
     elseif event == "PLAYER_LOGOUT" then
-        if next(dirty) then Flush() end
+        dirty.cooldowns = true
+        Flush()
         return
     elseif event == "PLAYER_REGEN_ENABLED" then
-        if not next(dirty) then return end
+        dirty.cooldowns = true
+    elseif event == "BAG_UPDATE_COOLDOWN" then
+        dirty.cooldowns = true
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
         dirty.equipment, dirty.bags = true, true
     elseif event == "BAG_UPDATE_DELAYED" then
@@ -181,7 +243,7 @@ frame:SetScript("OnEvent", function(_, event, success)
     Schedule()
 end)
 for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT", "PLAYER_REGEN_ENABLED", "PLAYER_EQUIPMENT_CHANGED",
-    "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED",
+    "BAG_UPDATE_DELAYED", "BAG_UPDATE_COOLDOWN", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED",
     "PLAYER_ACCOUNT_BANK_TAB_SLOTS_CHANGED", "BANK_TABS_CHANGED", "BANK_TAB_SETTINGS_UPDATED", "PLAYER_MONEY", "ACCOUNT_MONEY",
     "NEUTRAL_FACTION_SELECT_RESULT" }) do
     frame:RegisterEvent(event)
@@ -189,6 +251,11 @@ end
 
 function ML.InventoryPlayer()
     return character or ML.Public(UnitGUID("player"))
+end
+
+function ML.InventoryCooldownEnd(characters, owner, id)
+    local saved = characters[owner]
+    return saved and saved.itemCooldowns and saved.itemCooldowns[id]
 end
 
 function ML.InventoryBankName()

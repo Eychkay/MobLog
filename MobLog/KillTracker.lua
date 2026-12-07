@@ -95,6 +95,10 @@ function ML.ScanTrackedUnits(watchForCombat)
     if ML.Refresh and recordedDeaths ~= before then ML.QueueRefresh() end
 end
 
+function ML.QueueTrackedNameplateSightings()
+    for unit in pairs(plates) do ML.QueuePassiveSighting(unit) end
+end
+
 -- Check engaged units between events as well. Loot is not involved: only a
 -- readable, participated-in death can commit a kill. Disappearance never does.
 ScheduleDeathScan = function()

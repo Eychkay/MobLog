@@ -7,6 +7,7 @@ function ML.ScanVisibleUnits()
     if not ML.TargetOnlySeen() and not ML.InstanceLootOnly() then
         ML.QueuePassiveSighting("mouseover")
         ML.QueuePassiveSighting("focus")
+        ML.QueueTrackedNameplateSightings()
         if C_NamePlate and C_NamePlate.GetNamePlates then
             local ok, plates = pcall(C_NamePlate.GetNamePlates)
             plates = ok and ML.Public(plates)

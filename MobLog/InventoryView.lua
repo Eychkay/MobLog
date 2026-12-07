@@ -4,6 +4,7 @@ local _, ML = ...
 local Style = ML.JournalStyle
 
 local view, refresh
+local CooldownClock = GetServerTime or time
 local metadata = {}
 local tooltipRequests = {}
 local categories = {
@@ -54,7 +55,9 @@ local function Paper(parent, x, width)
     return leaf
 end
 
-local function ScrollList(parent, top, width, height, stride, createRow, bindRow)
+local function ScrollList(parent, top, width, height, stride, createRow, bindRow, columns)
+    columns = columns or 1
+    local columnWidth = math.floor(width / columns)
     local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 17, top)
     scroll:SetSize(width, height)
@@ -63,19 +66,26 @@ local function ScrollList(parent, top, width, height, stride, createRow, bindRow
     content:SetSize(width, 1)
     scroll:SetScrollChild(content)
     local rows, entries = {}, {}
-    local poolSize = math.ceil(height / stride) + 1
+    local poolSize = (math.ceil(height / stride) + 1) * columns
+    function scroll:FirstItem()
+        return math.floor(self:GetVerticalScroll() / stride) * columns + 1
+    end
+    function scroll:ScrollToItem(index)
+        ML.SetViewScroll(self, math.floor((index - 1) / columns) * stride)
+    end
     local function Draw()
         local owner = GameTooltip:GetOwner()
         local owned = owner and owner:GetParent() == content
         local previous = owned and owner.entry
-        local first = math.floor(scroll:GetVerticalScroll() / stride) + 1
+        local first = scroll:FirstItem()
         local last = math.min(#entries, first + poolSize - 1)
         for index = first, last do
             local slot = (index - 1) % poolSize + 1
-            local row = rows[slot] or createRow(content, width)
+            local row = rows[slot] or createRow(content, columnWidth)
             rows[slot] = row
             row.index, row.entry = index, entries[index]
-            row:SetPoint("TOPLEFT", 0, -(index - 1) * stride)
+            local offset = index - 1
+            row:SetPoint("TOPLEFT", (offset % columns) * columnWidth, -math.floor(offset / columns) * stride)
             bindRow(row, row.entry)
             row:Show()
         end
@@ -96,10 +106,15 @@ local function ScrollList(parent, top, width, height, stride, createRow, bindRow
     scroll:HookScript("OnVerticalScroll", Draw)
     function scroll:SetEntries(values)
         entries = values
-        local size = #entries * stride
+        local size = math.ceil(#entries / columns) * stride
         content:SetHeight(math.max(1, size))
         self:SetVerticalScroll(math.min(self:GetVerticalScroll(), math.max(0, size - height)))
         Draw()
+    end
+    function scroll:VisitRows(update, ...)
+        for _, row in pairs(rows) do
+            if row.entry then update(row, ...) end
+        end
     end
     return scroll
 end
@@ -193,6 +208,35 @@ local function MarkFilterTabs(buttons, selected)
     end
 end
 
+local function CooldownEnd(characters, id, locations, now)
+    local earliest
+    for _, location in ipairs(locations) do
+        local expires = ML.InventoryCooldownEnd(characters, location.owner, id)
+        if expires and expires > now and (not earliest or expires < earliest) then earliest = expires end
+    end
+    return earliest
+end
+
+local function CooldownText(seconds, compact)
+    seconds = math.ceil(seconds)
+    if seconds >= 86400 and compact then return math.ceil(seconds / 86400) .. "d" end
+    if seconds >= 3600 then
+        if compact then return math.ceil(seconds / 3600) .. "h" end
+        return ("%dh %02dm"):format(math.floor(seconds / 3600), math.floor(seconds / 60) % 60)
+    end
+    if seconds >= 60 then return ("%d:%02d"):format(math.floor(seconds / 60), seconds % 60) end
+    return seconds .. "s"
+end
+
+local function UpdateCooldownBadge(row, characters, now)
+    local entry = row.entry
+    local expires = CooldownEnd(characters, entry.id, entry.locations, now)
+    row.cooldown:SetShown(expires ~= nil)
+    row.cooldownShade:SetShown(expires ~= nil)
+    if expires then row.cooldown:SetText(CooldownText(expires - now, true)) end
+    return expires
+end
+
 local function ShowItemTooltip(button)
     local entry = button.entry
     if not entry then return end
@@ -214,6 +258,25 @@ local function ShowItemTooltip(button)
         tooltip:AddLine("Item #" .. entry.id, 0.7, 0.7, 0.7)
         ML.AddInventoryItemTooltip(tooltip, entry.id)
     end
+    local now, player = CooldownClock(), ML.InventoryPlayer()
+    local characters = ML.InventoryCharacters()
+    local shown = {}
+    button.cooldownTooltip = false
+    for _, location in ipairs(entry.locations) do
+        local owner = location.owner
+        local expires = ML.InventoryCooldownEnd(characters, owner, entry.id)
+        if expires and expires > now and not shown[owner] then
+            if not button.cooldownTooltip then
+                tooltip:AddLine(" ")
+                tooltip:AddLine("Item cooldowns", 0.9, 0.77, 0.48)
+                button.cooldownTooltip = true
+            end
+            local label = CooldownText(expires - now)
+            if owner ~= player then label = label .. " (estimated)" end
+            tooltip:AddDoubleLine(ML.InventoryOwnerLabel(owner), label, 1, 1, 1, 1, 0.82, 0)
+            shown[owner] = true
+        end
+    end
     tooltip:Show()
     if C_Item.RequestLoadItemDataByID and (empty or (C_Item.IsItemDataCachedByID and not C_Item.IsItemDataCachedByID(entry.id))) then
         local now = GetTime()
@@ -222,6 +285,37 @@ local function ShowItemTooltip(button)
             pcall(C_Item.RequestLoadItemDataByID, entry.id)
         end
     end
+end
+
+local function SetupInventoryItem(button, ui)
+    button.icon = button:CreateTexture(nil, "ARTWORK")
+    button.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    button.cooldownShade = button:CreateTexture(nil, "OVERLAY")
+    button.cooldownShade:SetAllPoints(button.icon)
+    button.cooldownShade:SetColorTexture(0, 0, 0, 0.7)
+    button.cooldown = ui.Text(button, 10)
+    button.cooldown:SetPoint("CENTER", button.icon)
+    button.cooldown:SetTextColor(1, 0.82, 0)
+    button:SetScript("OnClick", function(self)
+        view.selected = self.entry.id
+        view.showGold = false
+        view.locations:SetVerticalScroll(0)
+        refresh()
+    end)
+    button.ShowEntryTooltip = ShowItemTooltip
+    button:SetScript("OnEnter", ShowItemTooltip)
+    local function HideTooltip(self)
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+    end
+    button:SetScript("OnLeave", HideTooltip)
+    button:SetScript("OnHide", HideTooltip)
+end
+
+local function BindInventoryItem(button, entry)
+    button.icon:SetTexture(entry.icon or 134400)
+    button.quantity:SetText(entry.count)
+    UpdateCooldownBadge(button, ML.InventoryCharacters(), CooldownClock())
+    return entry.id == view.selected and not view.showGold
 end
 
 local function ItemNameBefore(a, b)
@@ -253,8 +347,7 @@ local function DrawLocations(title, summary, locations)
     view.locations:SetEntries(locations)
 end
 
-function ML.RefreshInventoryGold()
-    if not view or not view.frame:IsVisible() then return end
+local function GoldBalances()
     local balances, total = {}, 0
     local function AddBalance(owner, money)
         if not money then return end
@@ -267,12 +360,40 @@ function ML.RefreshInventoryGold()
         end
     end
     if not view.owner or view.owner == "shared" then AddBalance("shared", ML.InventorySharedMoney()) end
-    view.gold.amount:SetText(CoinDisplay(total))
-    if not view.showGold then return end
     table.sort(balances, function(a, b)
         if a.count ~= b.count then return a.count > b.count end
         return OwnerName(a.owner) < OwnerName(b.owner)
     end)
+    return balances, total
+end
+
+local function ShowGoldTooltip(button, balances, total)
+    GameTooltip:SetOwner(button, "ANCHOR_TOP")
+    GameTooltip:AddLine("Gold overview", 1, 0.82, 0)
+    if #balances == 0 then
+        GameTooltip:AddLine("No gold recorded for this selection yet.", 1, 1, 1)
+    else
+        GameTooltip:AddDoubleLine("Total", CoinDisplay(total), 1, 0.82, 0, 1, 1, 1)
+        local limit = 15
+        for i = 1, math.min(limit, #balances) do
+            local balance = balances[i]
+            GameTooltip:AddDoubleLine(ML.InventoryOwnerLabel(balance.owner), CoinDisplay(balance.count), 1, 1, 1, 1, 1, 1)
+        end
+        if #balances > limit then
+            GameTooltip:AddLine(("And %d more"):format(#balances - limit), 0.83, 0.81, 0.75)
+        end
+    end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(view.showGold and "Click to return to item details" or "Click to view the gold breakdown", 1, 0.82, 0)
+    GameTooltip:Show()
+end
+
+function ML.RefreshInventoryGold()
+    if not view or not view.frame:IsVisible() then return end
+    local balances, total = GoldBalances()
+    view.gold.amount:SetText(CoinDisplay(total))
+    if GameTooltip:IsOwned(view.gold) then ShowGoldTooltip(view.gold, balances, total) end
+    if not view.showGold then return end
     local summary = #balances > 0 and ("Recorded total · " .. FormatMoney(total)) or "No gold recorded for this selection yet."
     DrawLocations("Gold overview", summary, balances)
 end
@@ -281,11 +402,27 @@ function ML.RefreshInventoryView()
     if view and view.frame:IsVisible() then refresh() end
 end
 
+local function PaintCooldowns(now)
+    local characters = ML.InventoryCharacters()
+    local owner = GameTooltip:GetOwner()
+    view.items:VisitRows(function(row)
+        local expires = UpdateCooldownBadge(row, characters, now)
+        if row == owner and (expires or row.cooldownTooltip) then ShowItemTooltip(row) end
+    end)
+end
+
+function ML.RefreshInventoryCooldowns()
+    if not view or not view.frame:IsVisible() then return end
+    if view.cooldownOnly then refresh() end
+    PaintCooldowns(CooldownClock())
+end
+
 function ML.GetInventoryView()
     return { query = view.search:GetText(), owner = view.owner, category = view.category, gear = view.gear,
         detailSelections = ML.CopyViewTable(view.detailSelections), storage = view.storage, allFactions = view.allFactions,
-        selected = view.selected, itemOffset = view.items:GetVerticalScroll(),
-        locationOffset = view.locations:GetVerticalScroll(), showGold = view.showGold }
+        selected = view.selected, firstItem = view.items:FirstItem(), itemOffset = view.items:GetVerticalScroll(),
+        layout = view.layout,
+        locationOffset = view.locations:GetVerticalScroll(), showGold = view.showGold, cooldownOnly = view.cooldownOnly }
 end
 
 function ML.RestoreInventoryView(state)
@@ -296,11 +433,17 @@ function ML.RestoreInventoryView(state)
     view.search:SetText(state.query or "")
     view.selected = state.selected
     view.showGold = state.showGold
+    view.cooldownOnly = state.cooldownOnly == true
     refresh()
     view.factions:GenerateMenu()
     view.owners:GenerateMenu()
     view.storageButton:GenerateMenu()
-    ML.SetViewScroll(view.items, state.itemOffset)
+    view.cooldownFilter:GenerateMenu()
+    if state.layout == view.layout then
+        ML.SetViewScroll(view.items, state.itemOffset)
+    else
+        view.items:ScrollToItem(state.firstItem or 1)
+    end
     ML.SetViewScroll(view.locations, state.locationOffset)
 end
 
@@ -326,31 +469,47 @@ end
 function ML.BuildInventoryView(parent, ui)
     local page = CreateFrame("Frame", nil, parent)
     page:SetAllPoints()
-    view = { frame = page, category = "all", gear = "all", storage = "all", allFactions = false,
+    local layout = ML.db.options.inventoryLayout == "grid" and "grid" or "list"
+    view = { frame = page, category = "all", gear = "all", storage = "all", allFactions = false, layout = layout,
         detailSelections = {}, detailChoices = {} }
     local function ResetList()
         view.items:SetVerticalScroll(0)
         view.locations:SetVerticalScroll(0)
         refresh()
     end
-    local searchAnchor = CreateFrame("Frame", nil, page)
-    searchAnchor:SetPoint("TOPLEFT", page, "TOPLEFT", 0, 26)
-    searchAnchor:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 26)
-    view.search = ML.BuildItemSearchField(searchAnchor, ui.Text)
-    view.search:SetWidth(191)
-    view.search:SetScript("OnTextChanged", function(_, userInput) if userInput then ResetList() end end)
+    local filterTop = -260
+    local search = CreateFrame("EditBox", nil, page, "InputBoxTemplate")
+    view.search = search
+    search:SetPoint("TOPLEFT", 31, filterTop)
+    search:SetWidth(194)
+    search:SetFont(STANDARD_TEXT_FONT, 13, "")
+    search:SetTextColor(1, 1, 1)
+    search:SetTextInsets(10, 10, 0, 0)
+    search:SetAutoFocus(false)
+    local hint = ui.Text(search, 13, { 0.79, 0.74, 0.65 })
+    hint:SetPoint("LEFT", 10, 0)
+    hint:SetText("Item name or ID")
+    search:HookScript("OnTextChanged", function(self, userInput)
+        hint:SetShown(self:GetText() == "" and not self:HasFocus())
+        if userInput then ResetList() end
+    end)
+    search:HookScript("OnEditFocusGained", function()
+        hint:Hide()
+    end)
+    search:HookScript("OnEditFocusLost", function(self)
+        hint:SetShown(self:GetText() == "")
+    end)
+    search:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     view.factions = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
-    view.factions:SetPoint("TOPLEFT", 501, -171)
     view.factions:SetWidth(147)
     view.owners = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
-    view.owners:SetPoint("TOPLEFT", 240, -171)
     view.owners:SetWidth(248)
-    view.categoryTabs = BuildFilterTabs(page, ui, categories, -210, 116, 35, function(key)
+    view.categoryTabs = BuildFilterTabs(page, ui, categories, -170, 116, 35, function(key)
         view.detailButton:CloseMenu()
         view.category = key
         ResetList()
     end)
-    view.gearTabs = BuildFilterTabs(page, ui, gearGroups, -252, 80, 25, function(key)
+    view.gearTabs = BuildFilterTabs(page, ui, gearGroups, -214, 80, 25, function(key)
         view.detailButton:CloseMenu()
         view.gear = key
         ResetList()
@@ -376,10 +535,18 @@ function ML.BuildInventoryView(parent, ui)
         view.storage = key
         ResetList()
     end)
-    view.storageButton:SetPoint("TOPRIGHT", -26, -251)
+    view.storageButton:SetPoint("TOPRIGHT", -26, filterTop)
+    local searchHeight = math.max(24, view.storageButton:GetHeight())
+    search:SetHeight(searchHeight)
+    for _, key in ipairs({ "Left", "Middle", "Right" }) do
+        local texture = search[key]
+        if texture then texture:SetHeight(searchHeight) end
+    end
+    view.factions:SetPoint("TOPRIGHT", view.storageButton, "TOPLEFT", -10, 0)
+    view.owners:SetPoint("TOPRIGHT", view.factions, "TOPLEFT", -10, 0)
     view.gold = CreateFrame("Button", nil, page, "BackdropTemplate")
     view.gold:SetSize(157, 27)
-    view.gold:SetPoint("TOPRIGHT", -26, -171)
+    view.gold:SetPoint("TOPRIGHT", -26, -214)
     view.gold:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8X8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -399,18 +566,41 @@ function ML.BuildInventoryView(parent, ui)
     view.gold.amount:SetJustifyH("CENTER")
     view.gold.amount:SetWordWrap(false)
     view.gold:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine(view.showGold and "Click to return to item details" or "Click to view the gold breakdown", 1, 0.82, 0)
-        GameTooltip:Show()
+        ShowGoldTooltip(self, GoldBalances())
     end)
-    view.gold:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    local function HideGoldTooltip(self)
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+    end
+    view.gold:SetScript("OnLeave", HideGoldTooltip)
+    view.gold:SetScript("OnHide", HideGoldTooltip)
 
     local list, detail = Paper(page, 26, 405), Paper(page, 441, 433)
-    local label = InventoryText(ui, list, 18, 18, -13, 300, 23)
+    local label = InventoryText(ui, list, 18, 18, -13, 365, 23)
     label:SetText("Recorded items")
+    view.layoutButton = ML.CreateDropdown(list, 101, {
+        { key = "list", label = "List" }, { key = "grid", label = "Grid" },
+    }, function() return view.layout end, function(key)
+        if view.layout == key then return end
+        local first = view.items:FirstItem()
+        view.items:Hide()
+        view.layout = key
+        ML.db.options.inventoryLayout = key
+        view.items = key == "grid" and view.itemGrid or view.itemList
+        view.items:Show()
+        refresh()
+        view.items:ScrollToItem(first)
+    end)
+    view.layoutButton:SetPoint("TOPLEFT", 17, -40)
+    view.cooldownFilter = ML.CreateDropdown(list, 145, {
+        { key = "all", label = "All items" }, { key = "active", label = "On cooldown" },
+    }, function() return view.cooldownOnly and "active" or "all" end, function(key)
+        view.cooldownOnly = key == "active"
+        ResetList()
+    end)
+    view.cooldownFilter:SetPoint("TOPLEFT", view.layoutButton, "TOPRIGHT", 8, 0)
     view.itemTitle = InventoryText(ui, detail, 19, 18, -13, 394, 24)
     view.itemSummary = InventoryText(ui, detail, 11, 18, -39, 394, 16, muted)
-    view.empty = InventoryText(ui, list, 13, 18, -56, 365, 56)
+    view.empty = InventoryText(ui, list, 13, 18, -83, 365, 56)
     view.empty:SetWordWrap(true)
     view.coverage = ui.Text(page, 11)
     view.coverage:SetPoint("TOPLEFT", 29, -583)
@@ -426,7 +616,8 @@ function ML.BuildInventoryView(parent, ui)
     tooltipLabel:SetPoint("LEFT", tooltip, "RIGHT", 4, 0)
     tooltipLabel:SetText("Show inventory counts on item tooltips")
 
-    view.items = ScrollList(list, -44, 350, 225, 37, function(content, width)
+    local itemListTop, itemListHeight = -74, 195
+    view.itemList = ScrollList(list, itemListTop, 350, itemListHeight, 37, function(content, width)
         local row = CreateFrame("Button", nil, content)
         row:SetSize(width, 36)
         local background = row:CreateTexture(nil, "BACKGROUND")
@@ -437,33 +628,54 @@ function ML.BuildInventoryView(parent, ui)
         hover:SetColorTexture(0.58, 0.42, 0.21, 0.23)
         row.shade = row:CreateTexture(nil, "BACKGROUND", nil, 1)
         row.shade:SetAllPoints()
-        row.shade:SetColorTexture(0.28, 0.20, 0.10, 1)
-        row.icon = row:CreateTexture(nil, "ARTWORK")
+        row.shade:SetColorTexture(0.38, 0.26, 0.12, 1)
+        row.selectionMark = row:CreateTexture(nil, "OVERLAY")
+        row.selectionMark:SetPoint("TOPLEFT", 0, -1)
+        row.selectionMark:SetPoint("BOTTOMLEFT", 0, 1)
+        row.selectionMark:SetWidth(2)
+        row.selectionMark:SetColorTexture(1, 0.82, 0.30)
+        SetupInventoryItem(row, ui)
         row.icon:SetSize(27, 27)
         row.icon:SetPoint("LEFT", 6, 0)
-        row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
         row.title = InventoryText(ui, row, 13, 42, -7, width - 110, 22, itemInk)
         row.quantity = InventoryText(ui, row, 13, width - 55, -7, 47, 22, itemCountInk)
         row.quantity:SetJustifyH("RIGHT")
-        row:SetScript("OnClick", function(self)
-            view.selected = self.entry.id
-            view.showGold = false
-            view.locations:SetVerticalScroll(0)
-            refresh()
-        end)
-        row.ShowEntryTooltip = ShowItemTooltip
-        row:SetScript("OnEnter", ShowItemTooltip)
-        row:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
         return row
     end, function(row, entry)
-        row.icon:SetTexture(entry.icon or 134400)
+        local selected = BindInventoryItem(row, entry)
+        row.shade:SetShown(selected)
+        row.selectionMark:SetShown(selected)
         row.title:SetText(entry.name)
         local color = entry.rarity and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[entry.rarity]
         if color then row.title:SetTextColor(color.r, color.g, color.b)
         else row.title:SetTextColor(unpack(itemInk)) end
-        row.quantity:SetText(entry.count)
-        row.shade:SetShown(entry.id == view.selected and not view.showGold)
     end)
+    view.itemGrid = ScrollList(list, itemListTop, 350, itemListHeight, 43, function(content, width)
+        local tile = CreateFrame("Button", nil, content, "BackdropTemplate")
+        tile:SetSize(width - 5, 38)
+        Style.Row(tile)
+        SetupInventoryItem(tile, ui)
+        tile.icon:SetPoint("TOPLEFT", 3, -3)
+        tile.icon:SetPoint("BOTTOMRIGHT", -3, 3)
+        tile.quantity = tile:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+        tile.quantity:SetPoint("BOTTOMRIGHT", -4, 3)
+        tile.selectionBorder = CreateFrame("Frame", nil, tile, "BackdropTemplate")
+        tile.selectionBorder:SetAllPoints()
+        tile.selectionBorder:EnableMouse(false)
+        tile.selectionBorder:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2 })
+        tile.selectionBorder:SetBackdropBorderColor(1, 0.82, 0.30)
+        return tile
+    end, function(tile, entry)
+        local selected = BindInventoryItem(tile, entry)
+        tile.selectionBorder:SetShown(selected)
+        local quality = entry.rarity and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[entry.rarity]
+        if selected then tile:SetBackdropBorderColor(1, 0.82, 0.30)
+        elseif quality then tile:SetBackdropBorderColor(quality.r, quality.g, quality.b)
+        else tile:SetBackdropBorderColor(unpack(Style.border)) end
+    end, 8)
+    view.items = layout == "grid" and view.itemGrid or view.itemList
+    view.itemGrid:SetShown(layout == "grid")
+    view.itemList:SetShown(layout == "list")
     view.locations = ScrollList(detail, -62, 379, 181, 45, function(content, width)
         local row = CreateFrame("Button", nil, content)
         row:SetSize(width, 42)
@@ -562,6 +774,8 @@ function ML.BuildInventoryView(parent, ui)
         local activeDetail = view.detailSelections[context]
         local detailOptions = {}
         local entries, selected = {}, nil
+        local now = CooldownClock()
+        view.nextCooldownExpiry = nil
         for id, item in pairs(ML.InventoryIndex()) do
             if detailLabel or not numeric or id == numeric then
                 local name, info = ItemDetails(item)
@@ -581,7 +795,11 @@ function ML.BuildInventoryView(parent, ui)
                                 count = count + location.count
                             end
                         end
-                        if count > 0 then
+                        local expires = view.cooldownOnly and CooldownEnd(characters, id, locations, now)
+                        if count > 0 and (not view.cooldownOnly or expires) then
+                            if expires and (not view.nextCooldownExpiry or expires < view.nextCooldownExpiry) then
+                                view.nextCooldownExpiry = expires
+                            end
                             local entry = { id = id, name = name, link = item.link or info.link, icon = item.icon or info.icon,
                                 rarity = info.quality or item.quality, count = count, locations = locations }
                             entries[#entries + 1] = entry
@@ -609,7 +827,11 @@ function ML.BuildInventoryView(parent, ui)
             view.detailButton:OverrideText(activeDetail and activeDetail.label or detailLabel)
             if context ~= view.detailContext then
                 view.detailButton:ClearAllPoints()
-                view.detailButton:SetPoint("TOPLEFT", gearActive and 372 or 26, -251)
+                if gearActive then
+                    view.detailButton:SetPoint("TOPLEFT", view.gearTabs.accessories, "TOPRIGHT", 10, 0)
+                else
+                    view.detailButton:SetPoint("TOPLEFT", 26, -214)
+                end
             end
         end
         view.detailContext = context
@@ -621,7 +843,7 @@ function ML.BuildInventoryView(parent, ui)
         end
         view.items:SetEntries(entries)
         view.empty:SetShown(#entries == 0)
-        local scoped = query ~= "" or view.owner or view.category ~= "all" or view.storage ~= "all"
+        local scoped = query ~= "" or view.owner or view.category ~= "all" or view.storage ~= "all" or view.cooldownOnly
         view.empty:SetText((scoped or view.allFactions) and "No recorded items match these filters." or
             "No matching items for your faction and shared storage. Choose All factions to check other characters.")
         local locations = selected and selected.locations or {}
@@ -649,6 +871,8 @@ function ML.BuildInventoryView(parent, ui)
                 "Log in on each character and open their bank to add its contents."
             view.coverage:SetText(string.format("%d characters in view · %d personal banks checked · %s", count, banks, hint))
         end
+        view.cooldownFilter:OverrideText(view.cooldownOnly and "On cooldown" or "All items")
+        view.layoutButton:OverrideText(view.layout == "grid" and "Grid" or "List")
     end
     page:SetScript("OnShow", function()
         tooltip:SetChecked(ML.db.options.inventoryTooltip ~= false)
@@ -661,6 +885,17 @@ function ML.BuildInventoryView(parent, ui)
         view.owners:CloseMenu()
         view.detailButton:CloseMenu()
         view.storageButton:CloseMenu()
+        view.cooldownFilter:CloseMenu()
+        view.layoutButton:CloseMenu()
+    end)
+    local elapsedSinceCooldownUpdate = 0
+    page:SetScript("OnUpdate", function(_, elapsed)
+        elapsedSinceCooldownUpdate = elapsedSinceCooldownUpdate + elapsed
+        if elapsedSinceCooldownUpdate < 1 then return end
+        elapsedSinceCooldownUpdate = 0
+        local now = CooldownClock()
+        if view.nextCooldownExpiry and now >= view.nextCooldownExpiry then refresh() end
+        PaintCooldowns(now)
     end)
     page:RegisterEvent("ITEM_DATA_LOAD_RESULT")
     page:RegisterEvent("GET_ITEM_INFO_RECEIVED")

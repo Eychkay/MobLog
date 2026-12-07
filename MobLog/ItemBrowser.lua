@@ -208,10 +208,16 @@ function ML.RefreshItems()
         itemBuckets={items=items,observed={},gathered={},imported={},unlooted={},wishlist={},byID={}}
         for _,item in ipairs(items) do
             itemBuckets.byID[item.id]=item
-            local bucket=ML.IsWishlisted(item.id) and itemBuckets.wishlist or
-                (item.quantity>0 and itemBuckets.observed or item.gathered and itemBuckets.gathered
-                or (item.sharedDrops or item.sharedGathers) and itemBuckets.imported or itemBuckets.unlooted)
-            bucket[#bucket+1]=item
+            local hasDrops = item.quantity > 0
+            if ML.IsWishlisted(item.id) then
+                itemBuckets.wishlist[#itemBuckets.wishlist + 1] = item
+            elseif hasDrops or item.gathered then
+                if hasDrops then itemBuckets.observed[#itemBuckets.observed + 1] = item end
+                if item.gathered then itemBuckets.gathered[#itemBuckets.gathered + 1] = item end
+            else
+                local bucket = (item.sharedDrops or item.sharedGathers) and itemBuckets.imported or itemBuckets.unlooted
+                bucket[#bucket + 1] = item
+            end
         end
     end
     local observed,gathered,unlooted,wishlist=itemBuckets.observed,itemBuckets.gathered,itemBuckets.unlooted,itemBuckets.wishlist
@@ -226,7 +232,7 @@ function ML.RefreshItems()
         local entries={}
         Category(entries,"wishlist","Wishlist",wishlist,function(item) return {item=item} end)
         Category(entries,"observed","Observed drops",observed,function(item) return {item=item} end)
-        Category(entries,"gatheredItems","Gathered items",gathered,function(item) return {item=item} end)
+        Category(entries,"gatheredItems","Gathered items",gathered,function(item) return {item=item,gathered=true} end)
         Category(entries,"imported","Imported finds",itemBuckets.imported,function(item) return {item=item} end)
         Category(entries,"unlooted","Not observed drops",unlooted,function(item) return {item=item} end)
         left.statusEntry=nil
@@ -381,9 +387,13 @@ function ML.BuildItemBrowser(parent,ui)
     left=List(listPaper,9,-9,344,245,function(row,entry)
         local item=entry.item; ML.LoadCatalogItem(item,search:GetText()=="" and rarity=="all"); row.catalogItem=item
         row.icon:SetTexture(item.icon or 134400); row.title:SetText(ItemLabel(item))
-        row.subtitle:SetText(item.quantity>0 and string.format("%d items · %d observed sources",item.quantity,#item.sources)
-            or (item.gathered and (item.gathered.quantity .. " items observed while gathering")
-            or (item.sharedDrops or item.sharedGathers) and "Imported source" or "Not observed · no drops recorded"))
+        if item.gathered and (entry.gathered or item.quantity == 0) then
+            row.subtitle:SetText(item.gathered.quantity .. " items observed while gathering")
+        elseif item.quantity > 0 then
+            row.subtitle:SetText(string.format("%d items · %d observed sources", item.quantity, #item.sources))
+        else
+            row.subtitle:SetText((item.sharedDrops or item.sharedGathers) and "Imported source" or "Not observed · no drops recorded")
+        end
         Style.SelectRow(row,item.id==selected)
     end,function(entry) if selected~=entry.item.id then ML.PushView() end; selected=entry.item.id; right.scroll:SetVerticalScroll(0); ML.RefreshItems() end)
     local panel=Panel(page); panel:SetPoint("TOPLEFT",410,-195); panel:SetSize(462,388)

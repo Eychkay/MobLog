@@ -55,8 +55,10 @@ local function ProcessPassiveSightings()
         passiveUnits, passiveScheduled = {}, false
         return
     end
-    local count, changed, retry = 0, false, {}
-    for unit, request in pairs(passiveUnits) do
+    -- Mouseover can move on before a batch of nameplates has been processed.
+    local unit = passiveUnits.mouseover and "mouseover" or passiveUnits.focus and "focus" or next(passiveUnits)
+    if unit then
+        local request = passiveUnits[unit]
         passiveUnits[unit] = nil
         local rawGUID = UnitGUID(unit)
         local currentGUID = ML.Public(rawGUID)
@@ -73,18 +75,14 @@ local function ProcessPassiveSightings()
             -- not become readable through repeated polling. Read metadata once,
             -- after a public NPC identity and non-player flag are both available.
             if npcID and controlled == false then
-                local _, _, updated = ML.Observe(unit, true, true)
-                changed = updated or changed
+                local _, _, changed = ML.Observe(unit, true, true)
+                if changed and ML.Refresh then ML.QueueRefresh() end
             elseif not restrictedControlled and controlled ~= true and request.attempts < 3 and
                 (not currentGUID or (npcID and controlled == nil)) then
-                retry[unit] = request
+                passiveUnits[unit] = request
             end
         end
-        count = count + 1
-        if count >= 1 then break end
     end
-    for unit, request in pairs(retry) do passiveUnits[unit] = passiveUnits[unit] or request end
-    if changed and ML.Refresh then ML.QueueRefresh() end
     if next(passiveUnits) then C_Timer.After(0.03, ProcessPassiveSightings)
     else passiveScheduled = false end
 end
@@ -104,7 +102,7 @@ function ML.QueuePassiveSighting(unit)
     end
     if not passiveScheduled then
         passiveScheduled = true
-        C_Timer.After(0.15, ProcessPassiveSightings)
+        C_Timer.After(0.03, ProcessPassiveSightings)
     end
 end
 
