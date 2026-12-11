@@ -6,10 +6,10 @@ includes an optional bundled creature/loot catalog for discoveries still ahead.
 
 ## Install and open
 
-Copy **MobLog** and **MobLog_TrinityDB** from **MobLog-1.26.zip** into
+Copy **MobLog** and **MobLog_TrinityDB** from **MobLog-1.27.zip** into
 World of Warcraft/_retail_/Interface/AddOns/. Restart WoW after updating.
 For Forever, install **MobLog** and **MobLog_ForeverDB** from
-**MobLog-1.26-Forever.zip** into `_forever_/Interface/AddOns/`.
+**MobLog-1.27-Forever.zip** into `_forever_/Interface/AddOns/`.
 Use the package matching your client. Each package contains two addon folders. No external addon or library is
 needed. Personal records and preferences are preserved.
 
@@ -289,4 +289,4 @@ The Forever catalog uses separate creature, loot and map references. Coverage is
 incomplete: some names and creature details require a personal encounter before
 the game can supply them. Instances remain loot-based only.
 
-[Current changelog](publishing/changelog-1.26.md) · [Current release notes](publishing/release-notes-1.26.md)
+[Current changelog](publishing/changelog-1.27.md) · [Current release notes](publishing/release-notes-1.27.md)

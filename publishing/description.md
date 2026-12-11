@@ -4,7 +4,7 @@
 
 Build your own bestiary as you explore Azeroth. Keep track of the creatures you meet, the loot you find, and the places worth coming back to.
 
-**New in 1.26.** See where your gold came from in **Session History**, compare recent sessions, or follow your cumulative net gold across all recorded sessions. **My inventory** adds a saved **List** or **Grid** layout and shows active item cooldowns recorded on your characters.
+**New in 1.27 for Forever.** Look up Basaltus, Vaelorian, and the Time-Lost Battalion Controller from Hyjal Summit in the bestiary.
 
 [Choose your client on CurseForge](https://www.curseforge.com/wow/addons/moblog/files/all) · [See more screenshots](https://www.curseforge.com/wow/addons/moblog/gallery)
 
@@ -16,7 +16,7 @@ Type `/ml` and open **Mobs → Album**. Pick a creature to see its interactive 3
 
 Your journal keeps sightings and kills across characters on the same client. The bundled catalog adds known habitats and possible drops, shown separately from your encounters and personal loot statistics.
 
-The Forever catalog includes NPC IDs for all eight bosses in The Barrow Deeps and 12 of the 13 encounters in Hyjal Summit. Search for them by NPC ID. MobLog uses names and loot supplied by the game for your personal records.
+The Forever catalog includes NPC references for The Barrow Deeps and Hyjal Summit. In **Mobs**, search for Basaltus (`250080`), Vaelorian (`250081`), or the Time-Lost Battalion Controller (`263564`) by name or NPC ID. Your personal raid loot history comes from encounters you loot in-game.
 
 ![Four creature cards in the bestiary album, with portraits, recorded kills, and discovery dates](https://media.forgecdn.net/attachments/2255/767/screenshot-2026-11-22-135653-png.png)
 
@@ -134,8 +134,8 @@ In **History**, choose **Per session** to compare up to 12 sessions per page. Cl
 
 | Client | Download | Folders to extract |
 | --- | --- | --- |
-| WoW Retail | `MobLog-1.26.zip` | `MobLog` and `MobLog_TrinityDB` |
-| WoW Forever | `MobLog-1.26-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
+| WoW Retail | `MobLog-1.27.zip` | `MobLog` and `MobLog_TrinityDB` |
+| WoW Forever | `MobLog-1.27-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
 
 Extract both folders into `_retail_/Interface/AddOns/` for Retail or `_forever_/Interface/AddOns/` for Forever, then fully restart WoW. Updating preserves your existing records and preferences within each client. Type `/moblog` or `/ml`, or click the MobLog minimap button to open your journal. The catalog is included and works without external addons. The interface is in English, and available creature, item, and location names follow your game client's language.
 

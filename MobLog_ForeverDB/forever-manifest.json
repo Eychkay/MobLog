@@ -61,15 +61,15 @@
     "MobLog_TrinityDB/npcs-8.lua": "80e5ce7661928399a72c23692d9c72f7ee5fb55807a02c9de2bfd5f715ed8296",
     "MobLog_TrinityDB/npcs-9.lua": "1d3e588fba688885117d4176c5c36d71ad53e8f9e2ebfa85f4d7c7ab8a4bc88a"
   },
-  "generator_sha256": "e5a090b7bfe0c732bd9053e9fcdcdf75166ab5745c1aa91aa1c63425a3239b34",
-  "npcs": 4884,
+  "generator_sha256": "c9d01ce3206b92b439d536460464e339d4ee465038cf647f119ce0b4ad78fe3b",
+  "npcs": 4887,
   "unnamed_npcs": 436,
   "items": 1229,
   "pairs": 2197,
   "maps": 86,
   "spawn_npcs": 4278,
   "exact_points": 1936,
-  "npc_order": 4884,
+  "npc_order": 4887,
   "files": [
     "npcs-1.lua",
     "npcs-2.lua",

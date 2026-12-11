@@ -521,6 +521,8 @@ D.npcs[250076]={"",-1,0,D.empty,D.empty,D.empty}
 D.npcs[250077]={"",-1,0,D.empty,D.empty,D.empty}
 D.npcs[250078]={"",-1,0,D.empty,D.empty,D.empty}
 D.npcs[250079]={"",-1,0,D.empty,D.empty,D.empty}
+D.npcs[250080]={"Basaltus",-1,0,D.empty,D.empty,D.empty}
+D.npcs[250081]={"Vaelorian",-1,0,D.empty,D.empty,D.empty}
 D.npcs[250082]={"",-1,0,D.empty,D.empty,D.empty}
 D.npcs[250483]={"",-1,0,D.empty,D.empty,{-250483}}
 D.npcs[250484]={"",-1,0,D.empty,D.empty,{-250484}}
@@ -755,11 +757,12 @@ D.npcs[263396]={"",-1,0,D.empty,D.empty,{-263396}}
 D.npcs[263397]={"",-1,0,D.empty,D.empty,{-263397}}
 D.npcs[263399]={"",-1,0,D.empty,{"ui:1429"},D.empty}
 D.npcs[263438]={"",-1,0,D.empty,D.empty,{-263438}}
+D.npcs[263564]={"Time-Lost Battalion Controller",-1,0,D.empty,D.empty,D.empty}
+end
+D.jobs[#D.jobs+1]=function()
 D.npcs[263664]={"",-1,0,D.empty,{"ui:2665"},D.empty}
 D.npcs[264072]={"",-1,0,D.empty,{"ui:1412"},D.empty}
 D.npcs[264074]={"",-1,0,D.empty,{"ui:1412"},D.empty}
-end
-D.jobs[#D.jobs+1]=function()
 D.npcs[264078]={"",-1,0,D.empty,{"ui:1412"},D.empty}
 D.npcs[264081]={"",-1,0,D.empty,{"ui:1412"},D.empty}
 D.npcs[264082]={"",-1,0,D.empty,{"ui:1412"},{-264082}}

@@ -2,7 +2,7 @@
 -- Forever catalog; retain bundled GPL/MIT notices.
 local ML=MobLog
 if not ML.IsForever then return end
-ML.TrinityData={client="forever",release="Forever",npcCount=4884,empty={},npcs={},items={},loot={},lootGroups={},areas={},maps={},spawns={},uiSpawns={},habitats={},habitatAreas={},npcOrder={},itemSources={},itemSourceGroups={},dropNotes={},npcDetails={},jobs={}}
+ML.TrinityData={client="forever",release="Forever",npcCount=4887,empty={},npcs={},items={},loot={},lootGroups={},areas={},maps={},spawns={},uiSpawns={},habitats={},habitatAreas={},npcOrder={},itemSources={},itemSourceGroups={},dropNotes={},npcDetails={},jobs={}}
 local D=ML.TrinityData
 D.jobs[#D.jobs+1]=function()
 D.npcs[3]={"Flesh Eater",0,6,D.empty,{"ui:1431"},{-3}}

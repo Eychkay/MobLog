@@ -21,6 +21,8 @@ D.npcDetails[250076]={["boss"]=true}
 D.npcDetails[250077]={["boss"]=true}
 D.npcDetails[250078]={["boss"]=true}
 D.npcDetails[250079]={["boss"]=true}
+D.npcDetails[250080]={["boss"]=true}
+D.npcDetails[250081]={["boss"]=true}
 D.npcDetails[250082]={["boss"]=true}
 D.npcDetails[253861]={["boss"]=true}
 D.npcDetails[257638]={["boss"]=true}

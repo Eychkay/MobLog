@@ -23,6 +23,12 @@ RAID_CLEAR_ACHIEVEMENTS = {
     62034,  # Hyjal Summit
     62035,  # The Barrow Deeps
 }
+# Forever NPC names verified through individual client tooltip records.
+BATTALION_NPCS = {
+    250080: ('Basaltus', True),
+    250081: ('Vaelorian', True),
+    263564: ('Time-Lost Battalion Controller', False),
+}
 
 
 def lua(value):
@@ -48,10 +54,10 @@ def build(fetch=False):
     if fetch:
         att.fetch('Camelot')
     loot = att.build('Camelot', Path(__file__).with_name('enrichment.json'))
-    npcs = set()
+    npcs = set(BATTALION_NPCS)
     habitats = collections.defaultdict(set)
     points = collections.defaultdict(set)
-    bosses = set()
+    bosses = {npc for npc, (_, boss) in BATTALION_NPCS.items() if boss}
 
     def coords(value):
         if not isinstance(value, att.Table):
@@ -187,6 +193,8 @@ def build(fetch=False):
     records = {}
     for npc in sorted(npcs):
         name, classification, creature_type = base.get(npc, ('', -1, 0))
+        if npc in BATTALION_NPCS:
+            name, _ = BATTALION_NPCS[npc]
         records[npc] = [name, classification, creature_type, [],
                         ['ui:' + str(m) for m in sorted(habitats[npc])], [-npc] if drops[npc] else []]
     write('npcs', records.items())
@@ -211,13 +219,13 @@ def build(fetch=False):
     (OUT / 'MobLog_ForeverDB.toc').write_text('## Interface: 16001\n## Title: MobLog Catalog (Forever)\n## Notes: Read-only creature and possible loot catalog for Forever.\n## Version: ' + version + '\n## X-License: GPL-2.0-or-later\n## Dependencies: MobLog\n## LoadOnDemand: 1\n' + '\n'.join(files + ['Ready.lua']) + '\n', encoding='utf-8', newline='\n')
     for name, original in [('LICENSE', ROOT / 'LICENSE'), ('COPYING-TrinityCore', ROOT / 'MobLog_TrinityDB/COPYING-TrinityCore'), ('LICENSE-ATT', CACHE / 'LICENSE')]:
         shutil.copyfile(original, OUT / name)
-    notice = '# MobLog Forever catalog\n\nGPL-2.0-or-later. Shared creature names/types derive from TrinityCore TDB1210.26091; retain COPYING-TrinityCore.\nForever NPC, loot and map references derive from the MIT-licensed ATT Camelot snapshot ' + att.COMMIT + '; retain LICENSE-ATT.\nThe original MIT copyright notice is reproduced in full in LICENSE-ATT.\n\nNo Retail loot, display IDs or spawn geometry is imported. Missing names/types remain unknown until the game provides them. Catalog coverage may be incomplete or conditional.\n\nSource: https://github.com/Eychkay/MobLog\nRebuild: python tools/forever/import_catalog.py --fetch\n'
+    notice = '# MobLog Forever catalog\n\nGPL-2.0-or-later. Shared creature names/types derive from TrinityCore TDB1210.26091; retain COPYING-TrinityCore.\nForever NPC, loot and map references derive from the MIT-licensed ATT Camelot snapshot ' + att.COMMIT + '; retain LICENSE-ATT.\nThe original MIT copyright notice is reproduced in full in LICENSE-ATT.\n\nTime-Lost Battalion NPC names and IDs were verified using individual Forever NPC records for [Basaltus](https://www.wowhead.com/forever/npc=250080), [Vaelorian](https://www.wowhead.com/forever/npc=250081), and the [Time-Lost Battalion Controller](https://www.wowhead.com/forever/npc=263564). Encounter and loot-source references come from [ATT Camelot](https://github.com/ATTWoWAddon/AllTheThings/blob/ee4b98f87dca3004f2586477678fb4fdff57b57d/db/Camelot/Categories/Instances.lua#L847).\n\nNo Retail loot, display IDs or spawn geometry is imported. Missing names/types remain unknown until the game provides them. Catalog coverage may be incomplete or conditional.\n\nSource: https://github.com/Eychkay/MobLog\nRebuild: python tools/forever/import_catalog.py --fetch\n'
     (OUT / 'NOTICE.md').write_text(notice, encoding='utf-8', newline='\n')
     manifest = {'client': 'forever', 'interface': 16001, 'commit': att.COMMIT, 'inputs': loot['inputs'],
                 'extractor_sha256': digest(ROOT / 'tools/att/import_att.py'),
                 'subset_sha256': digest(Path(__file__).with_name('enrichment.json')),
                 'base_npc_inputs': base_hashes, 'generator_sha256': digest(Path(__file__)),
-                'npcs': len(npcs), 'unnamed_npcs': len(npcs - base.keys()), 'items': len(sources),
+                'npcs': len(npcs), 'unnamed_npcs': len(npcs - base.keys() - BATTALION_NPCS.keys()), 'items': len(sources),
                 'pairs': len(loot['pairs']), 'maps': len(all_maps), 'spawn_npcs': len(locations),
                 'exact_points': sum(len(v) for v in points.values()), 'npc_order': len(order), 'files': files}
     (OUT / 'forever-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
