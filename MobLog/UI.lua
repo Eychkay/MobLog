@@ -607,6 +607,7 @@ function ML.Refresh(background)
     end
     if currentPage == "session" then ML.RefreshSessionReport(); return end
     if currentPage == "areas" then ML.RefreshAreas(groups); return end
+    if currentPage == "dungeons" then ML.RefreshDungeons(); return end
     if currentPage == "discoveries" then ML.RefreshDiscoveries(); return end
     UpdateMobPresentation()
     if AlbumBookActive() then
@@ -757,7 +758,7 @@ end
 
 function ML.SelectPage(name,skipHistory)
     if name~=currentPage and not skipHistory then ML.PushView() end
-    if name=="mobs" or name=="items" then ML.EnsureCatalog() end
+    if name=="mobs" or name=="items" or name=="dungeons" then ML.EnsureCatalog() end
     if catalogAreaButton then catalogAreaButton:CloseMenu() end
     if filterButton then filterButton:CloseMenu() end
     if collectionButton then collectionButton:CloseMenu() end
@@ -767,6 +768,7 @@ function ML.SelectPage(name,skipHistory)
     mobPage:SetShown(name == "mobs"); sessionPage:SetShown(name == "session")
     ShowItemTabs()
     areaPage:SetShown(name == "areas")
+    window.dungeonPage:SetShown(name == "dungeons")
     window.discoveryPage:SetShown(name == "discoveries")
     for key, tab in pairs(pageTabs) do tab.selectedMark:SetShown(key == name) end
     ML.Refresh()
@@ -848,8 +850,10 @@ local function Build()
     local header = window:CreateTexture(nil, "BORDER")
     header:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Header")
     header:SetSize(310, 64); header:SetPoint("TOP", 0, 16)
-    local title = Text(window, 28, gold); title:SetPoint("TOPLEFT", 26, -17); title:SetText("MOBLOG")
-    local subtitle = Text(window, 10, { 0.72, 0.65, 0.52 }); subtitle:SetPoint("TOPLEFT", 28, -50); subtitle:SetText("YOUR ACCOUNT-WIDE BESTIARY")
+    local title = Text(window, 28, gold); title:SetPoint("TOPLEFT", 26, -17)
+    title:SetText(ML.IsForever and ML.DisplayName or ML.DisplayName:upper())
+    local subtitle = Text(window, 10, { 0.72, 0.65, 0.52 }); subtitle:SetPoint("TOPLEFT", 28, -50)
+    subtitle:SetText(ML.IsForever and "YOUR ACCOUNT-WIDE JOURNAL" or "YOUR ACCOUNT-WIDE BESTIARY")
     local collectionCard = CreateFrame("Frame", nil, window)
     collectionCard:SetPoint("TOP", 0, -55); collectionCard:SetSize(462, 12); collectionCard:EnableMouse(true)
     collectionSummary = Text(collectionCard, 10); collectionSummary:SetAllPoints()
@@ -1196,10 +1200,12 @@ local function Build()
     BuildItems()
     sessionPage = ML.BuildSessionReport(window, { Text = Text, Panel = Panel, Button = Button })
     areaPage = ML.BuildAreas(window, { Text = Text, Panel = Panel, Button = Button })
+    window.dungeonPage = ML.BuildDungeons(window, { Text = Text, Panel = Panel, Button = Button })
     window.discoveryPage = ML.BuildDiscoveries(window, { Text = Text, Panel = Panel, Button = Button })
-    for i, name in ipairs({ "mobs", "items", "session", "areas", "discoveries" }) do
-        local tab = Button(window, ({mobs = "Mobs", items = "Items", session = "Session", areas = "Areas", discoveries = "Discoveries"})[name], 96, function() ML.SelectPage(name) end)
-        tab:SetPoint("TOP", (i - 3) * 102, -18)
+    local labels = {mobs = "Mobs", items = "Items", session = "Session", areas = "Areas", dungeons = "Dungeons", discoveries = "Discoveries"}
+    for i, name in ipairs({ "mobs", "items", "session", "areas", "dungeons", "discoveries" }) do
+        local tab = Button(window, labels[name], 90, function() ML.SelectPage(name) end)
+        tab:SetPoint("TOP", (i - 3.5) * 94, -18)
         pageTabs[name] = tab
     end
     pageTabs.mobs.selectedMark:Show()
@@ -1251,6 +1257,7 @@ function ML.PushView()
         elseif itemMode == "crafting" then state.view = ML.GetCraftingPlansView()
         else state.view = ML.GetItemsView() end
     elseif currentPage=="areas" then state.view=ML.GetAreasView()
+    elseif currentPage=="dungeons" then state.view=ML.GetDungeonsView()
     elseif currentPage=="discoveries" then state.view=ML.GetDiscoveriesView()
     else state.view=ML.GetSessionView() end
     if #history>=20 then table.remove(history,1) end
@@ -1290,6 +1297,7 @@ function ML.GoBack()
         elseif itemMode == "crafting" then ML.RestoreCraftingPlansView(state.view)
         else ML.RestoreItemsView(state.view) end
     elseif state.page=="areas" then ML.RestoreAreasView(state.view)
+    elseif state.page=="dungeons" then ML.RestoreDungeonsView(state.view)
     elseif state.page=="discoveries" then ML.RestoreDiscoveriesView(state.view)
     else ML.RestoreSessionView(state.view) end
     ML.UpdateSortLabels(); restoringView=false; ML.UpdateNavigationButtons()
@@ -1317,9 +1325,14 @@ function ML.ResetCurrentFilters()
         if itemMode == "inventory" then ML.ResetInventoryFilters()
         elseif itemMode == "crafting" then ML.RestoreCraftingPlansView({})
         else ML.ResetItemsFilters() end
-    elseif currentPage=="areas" then ML.ResetAreasFilters() end
+    elseif currentPage=="areas" then ML.ResetAreasFilters()
+    elseif currentPage=="dungeons" then ML.RestoreDungeonsView({}) end
 end
 function ML.UseCurrentArea()
+    if currentPage=="dungeons" then
+        if not ML.UseCurrentDungeon() then ML.Print("Your current instance is not listed.") end
+        return
+    end
     local filter=ML.CurrentAreaFilter()
     if not filter then ML.Print("Current area is unavailable."); return end
     ML.PushView()

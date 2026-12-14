@@ -27,8 +27,9 @@ TUPLE = re.compile(r"\((?:[^'()]|'(?:\\.|[^'\\])*')*\)")
 csv.field_size_limit(32 * 1024 * 1024)
 
 
-def rows(path):
+def rows(path, tables=WANTED):
     schemas = {}
+    active = None
     with path.open(encoding='utf-8') as stream:
         for line in stream:
             if line.startswith('CREATE TABLE '):
@@ -38,14 +39,20 @@ def rows(path):
                     if field.startswith(')'): break
                     if field.startswith('  `'): columns.append(field.split('`')[1])
                 schemas[table] = columns
-            elif line.startswith('INSERT INTO '):
+                continue
+            if line.startswith('INSERT INTO '):
                 table = line.split('`')[1]
-                if table not in WANTED: continue
-                columns = schemas[table]
-                for match in TUPLE.finditer(line.partition(' VALUES ')[2]):
-                    values = next(csv.reader([match[0][1:-1]], quotechar="'", escapechar='\\'))
-                    if len(values) != len(columns): raise ValueError((table, len(values), len(columns)))
-                    yield table, dict(zip(columns, values))
+                active = table if table in tables else None
+                line = line.partition(' VALUES')[2]
+            if not active:
+                continue
+            columns = schemas[active]
+            for match in TUPLE.finditer(line):
+                values = next(csv.reader([match[0][1:-1]], quotechar="'", escapechar='\\'))
+                if len(values) != len(columns): raise ValueError((active, len(values), len(columns)))
+                yield active, dict(zip(columns, values))
+            if line.rstrip().endswith(';'):
+                active = None
 
 
 def n(row, key):

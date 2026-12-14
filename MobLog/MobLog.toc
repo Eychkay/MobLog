@@ -2,8 +2,8 @@
 ## Title: MobLog
 ## Notes: Your account-wide bestiary. Models, drops, characters and map locations.
 ## Author: MobLog
-## Version: 1.27
-## X-License: GPL-2.0-or-later
+## Version: 1.28
+## X-License: GPL-3.0-only
 ## IconTexture: Interface\AddOns\MobLog\Media\Logo
 ## SavedVariables: MobLogDB
 Client.lua
@@ -30,6 +30,8 @@ AreaNavigation.lua
 Habitats.lua
 QualityOfLife.lua
 InstanceMaps.lua
+DungeonData.lua
+Dungeons.lua
 KnownLocations.lua
 Tooltip.lua
 HuntTracker.lua

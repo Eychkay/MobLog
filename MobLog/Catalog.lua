@@ -141,7 +141,7 @@ function ML.CatalogUnavailableText()
         if data.paused then return "Catalog preparation paused in combat." end
         return string.format("Preparing catalog: %d %%",math.floor(((data.jobIndex or 1)-1)/math.max(1,data.jobTotal or 1)*100))
     end
-    return "Catalog unavailable. Install/enable MobLog Catalog for this game version, then restart WoW."
+    return "Catalog unavailable. Install/enable " .. ML.DisplayName .. " Catalog for this game version, then restart WoW."
 end
 function ML.ApplyCatalogMetadata(mob)
     local info=ML.TrinityData and ML.TrinityData.npcs[mob.id]

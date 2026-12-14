@@ -1,0 +1,137 @@
+{
+  "raid_source": "tools/forever/source/hyjal-raid-instances.lua",
+  "raid_url": "https://raw.githubusercontent.com/ATTWoWAddon/AllTheThings/ee4b98f87dca3004f2586477678fb4fdff57b57d/db/Camelot/Categories/Instances.lua",
+  "raid_sha256": "01d4e63f87aa4a2f866454418a5036ce78ebf125ced09b168d2bc1c68e901c80",
+  "portrait_source": "tools/att/forever-dungeon-portraits.json",
+  "portrait_sha256": "a8fd5477e1a9a4118c4503213cf8d88af84ad931bcfc170fac3fc5908f9feb7b",
+  "supplemental_inputs": [
+    {
+      "path": "tools/forever/source/native-openmap-license",
+      "url": "https://raw.githubusercontent.com/openmap-world/openmap/c57b2f83c0ed986cc2c2aefb5cff3a64d1e4faee/LICENSE",
+      "sha256": "c15ae8c57041934fa5bccc6b5ee7fb5059aba6e25470d79e90b2037720181b30"
+    },
+    {
+      "path": "tools/forever/source/dungeon-quest-zones.lua",
+      "url": "https://raw.githubusercontent.com/ATTWoWAddon/AllTheThings/ee4b98f87dca3004f2586477678fb4fdff57b57d/db/Camelot/Categories/Zones.lua",
+      "sha256": "2f0b77f441f6b0e8575d060976f10b67db59a46e180fb5baa18d434b55d2f120"
+    },
+    {
+      "path": "tools/forever/source/native-DungeonBosses.lua",
+      "url": "https://raw.githubusercontent.com/rickbme/noobs-forever-dungeon-mapper/1a9554b88c7fd7d476b9fbdaace5b710b17917d7/NoobsForeverDungeonMapper/Data/DungeonBosses.lua",
+      "sha256": "4706cd1173b9eb56f58aa2cd0fa02cf13a5235b9fef26349a894f7e9a436cd5c"
+    },
+    {
+      "path": "tools/forever/source/native-Dungeons.lua",
+      "url": "https://raw.githubusercontent.com/rickbme/noobs-forever-dungeon-mapper/1a9554b88c7fd7d476b9fbdaace5b710b17917d7/NoobsForeverDungeonMapper/Data/Dungeons.lua",
+      "sha256": "c5c4cfd6f1283ce21b6d1384dd986e68e3a7a7a1bc7ccfa58a8914192556d54b"
+    },
+    {
+      "path": "tools/forever/source/native-map-license",
+      "url": "https://raw.githubusercontent.com/rickbme/noobs-forever-dungeon-mapper/1a9554b88c7fd7d476b9fbdaace5b710b17917d7/LICENSE",
+      "sha256": "896c76f3ecb7f2ed1d30cf42f67e19f93f46aba9263d9675f31742dc65dec296"
+    },
+    {
+      "path": "tools/forever/source/fdr-minimap-license",
+      "url": "https://raw.githubusercontent.com/Checkov23/ForeverDungeonRoutes/8ce7b6b175f4cb69e333b12ef604b7faa284291b/LICENSE",
+      "sha256": "546a298a1c5ece20ea68dea22e1e64af0d8e617e2b36628481668d70e5bd36c8"
+    },
+    {
+      "path": "tools/forever/source/fdr-Minimaps.lua",
+      "url": "https://raw.githubusercontent.com/Checkov23/ForeverDungeonRoutes/8ce7b6b175f4cb69e333b12ef604b7faa284291b/ForeverDungeonRoutes/Data/Minimaps.lua",
+      "sha256": "ad808b6235183616425f47ebfc95fa1ecaade6129e0c0ee5ce0422e65bbb0ea4"
+    },
+    {
+      "path": "tools/forever/source/fdr-DefaultRoutes.lua",
+      "url": "https://raw.githubusercontent.com/Checkov23/ForeverDungeonRoutes/8ce7b6b175f4cb69e333b12ef604b7faa284291b/ForeverDungeonRoutes/Data/DefaultRoutes.lua",
+      "sha256": "1a8b0706caaaa3486e7be4912e092199c4b42246e454d6a28f87dd36d0667930"
+    },
+    {
+      "path": "tools/forever/source/fdr-Pictures.lua",
+      "url": "https://raw.githubusercontent.com/Checkov23/ForeverDungeonRoutes/8ce7b6b175f4cb69e333b12ef604b7faa284291b/ForeverDungeonRoutes/Data/Pictures.lua",
+      "sha256": "1bd5bfe14aa4a01747eb8cfd8242c9ec98af789631dc4bc86cd39efe34a24dcc"
+    },
+    {
+      "path": "tools/forever/source/fdr-raid-LICENSE",
+      "url": "https://raw.githubusercontent.com/Checkov23/ForeverDungeonRoutes/10e1ba4c2b507617440a3b0a7f52ecd519f7766a/LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "tools/forever/source/fdr-raid-Minimaps.lua",
+      "url": "https://raw.githubusercontent.com/Checkov23/ForeverDungeonRoutes/10e1ba4c2b507617440a3b0a7f52ecd519f7766a/ForeverDungeonRoutes/Data/Minimaps.lua",
+      "sha256": "fbbe0e8ec82f749fe693b65b340437285f71c1aba47504278a9e15db5797595e"
+    },
+    {
+      "path": "tools/forever/source/fdr-raid-DefaultRoutes.lua",
+      "url": "https://raw.githubusercontent.com/Checkov23/ForeverDungeonRoutes/10e1ba4c2b507617440a3b0a7f52ecd519f7766a/ForeverDungeonRoutes/Data/DefaultRoutes.lua",
+      "sha256": "c94c84818a6b43c3462846697c9f86b5c518185e078d5ab16ba84985809fc392"
+    },
+    {
+      "path": "tools/forever/source/fdr-raid-Pictures.lua",
+      "url": "https://raw.githubusercontent.com/Checkov23/ForeverDungeonRoutes/10e1ba4c2b507617440a3b0a7f52ecd519f7766a/ForeverDungeonRoutes/Data/Pictures.lua",
+      "sha256": "9bca43b679afd367b742b2c4e3865598fa2918f6b1c9ff008681351f6d6553d9"
+    },
+    {
+      "path": "tools/forever/source/maputils-hyjal-LICENSE",
+      "url": "https://raw.githubusercontent.com/d4kir92/MapUtils/17287ba542bd7bd731b27673a1b52ef671ebf71a/LICENSE",
+      "sha256": "16af9170320bb7490aa79397b543537e3015a620491a95c339bb4ebd70cbefb4"
+    },
+    {
+      "path": "tools/forever/source/maputils-hyjal-instances.lua",
+      "url": "https://raw.githubusercontent.com/d4kir92/MapUtils/17287ba542bd7bd731b27673a1b52ef671ebf71a/data/forever/instances.lua",
+      "sha256": "6f77ed4ff5445d16265e642f923e30ee72e95ac2c5ec8824e1b22a64ed957881"
+    },
+    {
+      "path": "tools/forever/source/maputils-hyjal-position.lua",
+      "url": "https://raw.githubusercontent.com/d4kir92/MapUtils/17287ba542bd7bd731b27673a1b52ef671ebf71a/shared/InstanceMap/instance_pos_data.lua",
+      "sha256": "07ed16e1e21265375f6d9674ee8fe75e8f1b030c9765c831b153c6836012f68d"
+    },
+    {
+      "path": "tools/forever/source/sdm-DungeonData.lua",
+      "url": "https://raw.githubusercontent.com/Babilounet/SimpleDungeonMap/b41181588b98391e160a0bd25531de45e5360381/DungeonData.lua",
+      "sha256": "fc2f99e7f2d9e8d012e7f3d4e55837992714ecbe4a8b1df395d3da7d64d754a6"
+    },
+    {
+      "path": "tools/forever/source/sdm-license",
+      "url": "https://raw.githubusercontent.com/Babilounet/SimpleDungeonMap/b41181588b98391e160a0bd25531de45e5360381/LICENSE",
+      "sha256": "0d6cc1fbc178f0bf30b1792267fd34c1773e1afb98eb87e3883822ee3740ecd5"
+    },
+    {
+      "path": "tools/forever/source/legacy-quest_template.sql",
+      "url": "https://raw.githubusercontent.com/azerothcore/azerothcore-wotlk/a1a521bed7ef6fc04dcf77d64099a926b6a3850e/data/sql/base/db_world/quest_template.sql",
+      "sha256": "5dc7e6c92ea6875a5fc68cf5d3e33150e86cda5819a11af0c59217b24c63a37f"
+    },
+    {
+      "path": "tools/forever/source/legacy-quest_template_addon.sql",
+      "url": "https://raw.githubusercontent.com/azerothcore/azerothcore-wotlk/a1a521bed7ef6fc04dcf77d64099a926b6a3850e/data/sql/base/db_world/quest_template_addon.sql",
+      "sha256": "ca1081203af9dc5ab9b948d94652a66674d116ce387f629595ec38f89c4af5d2"
+    },
+    {
+      "path": "tools/forever/source/legacy-creature_queststarter.sql",
+      "url": "https://raw.githubusercontent.com/azerothcore/azerothcore-wotlk/a1a521bed7ef6fc04dcf77d64099a926b6a3850e/data/sql/base/db_world/creature_queststarter.sql",
+      "sha256": "9c9598115adbc69d8c2d152e0fdb92fbbc727a42417837443d1cee5f3eee0a0a"
+    },
+    {
+      "path": "tools/forever/source/legacy-creature_questender.sql",
+      "url": "https://raw.githubusercontent.com/azerothcore/azerothcore-wotlk/a1a521bed7ef6fc04dcf77d64099a926b6a3850e/data/sql/base/db_world/creature_questender.sql",
+      "sha256": "926b56956cba585f14b9fb2fa9ea5ba52096fc18182b9a3dab02fc9a0462bb72"
+    },
+    {
+      "path": "tools/forever/source/legacy-gameobject_queststarter.sql",
+      "url": "https://raw.githubusercontent.com/azerothcore/azerothcore-wotlk/a1a521bed7ef6fc04dcf77d64099a926b6a3850e/data/sql/base/db_world/gameobject_queststarter.sql",
+      "sha256": "5d497aeacadf10c0fa077590a0020ac9048e259445355e74954cb77d7b38d39b"
+    },
+    {
+      "path": "tools/forever/source/legacy-gameobject_questender.sql",
+      "url": "https://raw.githubusercontent.com/azerothcore/azerothcore-wotlk/a1a521bed7ef6fc04dcf77d64099a926b6a3850e/data/sql/base/db_world/gameobject_questender.sql",
+      "sha256": "4e0c371a8f47ee53bac822753389c54d734d9e0aeb0e73b73b1eb124745e7e4b"
+    },
+    {
+      "path": "tools/forever/source/legacy-item_template.sql",
+      "url": "https://raw.githubusercontent.com/azerothcore/azerothcore-wotlk/a1a521bed7ef6fc04dcf77d64099a926b6a3850e/data/sql/base/db_world/item_template.sql",
+      "sha256": "bd4859be01946ca1521f7896f558f665e1e1d98890757a3df30e717b62768cc6"
+    }
+  ],
+  "map_license_sha256": "557546d778c259cb44fdba1ae72236985af2101e6bff4cbc04f9bb5142a1934a",
+  "generator_sha256": "233707ab9c6b63fbd994157e45de5fb09fb0851f228de670f274aeb467024b0f",
+  "output_sha256": "03c59fc64b62f22466bbd2495e1966925606ecf04a8b93552baa104f6ee58941"
+}

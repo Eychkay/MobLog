@@ -5,7 +5,7 @@ local Style = ML.JournalStyle
 local AH = C_AuctionHouse
 local panel
 local tabID = "MobLogCraftingPlans"
-local title = "MobLog · Crafting plans"
+local title = ML.DisplayName .. " · Crafting plans"
 local tileSize, tileStep = 34, 37
 local panelTop, panelBottom, listTop = 31, 32, 90
 local maxListings = 100
@@ -630,12 +630,12 @@ local function AttachTab()
     CreatePanel(auction)
     local sharedTabs = LibStub and LibStub("LibAHTab-1-0", true)
     if sharedTabs then
-        sharedTabs:CreateTab(tabID, panel, "MobLog", title)
+        sharedTabs:CreateTab(tabID, panel, ML.DisplayName, title)
         return
     end
 
     local button = CreateFrame("Button", nil, auction, "AuctionHouseFrameDisplayModeTabTemplate")
-    button:SetText("MobLog")
+    button:SetText(ML.DisplayName)
     PanelTemplates_TabResize(button, 20, nil, 70)
     button:SetPoint("TOPLEFT", auction.Tabs[#auction.Tabs], "TOPRIGHT", 3, 0)
     PanelTemplates_DeselectTab(button)

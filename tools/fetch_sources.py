@@ -39,6 +39,8 @@ def main():
     trinity = json.loads((ROOT / 'MobLog_TrinityDB/trinity-manifest.json').read_text(encoding='utf-8'))
     att = json.loads((ROOT / 'MobLog_TrinityDB/att-manifest.json').read_text(encoding='utf-8'))
     maps = json.loads((ROOT / 'MobLog/map-manifest.json').read_text(encoding='utf-8'))
+    dungeon = json.loads((ROOT / 'MobLog/dungeon-manifest.json').read_text(encoding='utf-8'))
+    forever = json.loads((ROOT / 'MobLog_ForeverDB/forever-manifest.json').read_text(encoding='utf-8'))
     cache = ROOT / 'tools/att-review'
     commit = att['commit']
     fetch(f'https://github.com/TrinityCore/TrinityCore/releases/download/{trinity["release"]}/{trinity["archive"]}',
@@ -61,6 +63,16 @@ def main():
         blob_hash = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
         if blobs.get(path) != blob_hash:
             raise ValueError('Source is not part of the pinned commit: ' + path)
+    forever_cache = ROOT / 'tools/forever/source/att'
+    camelot = 'db/Camelot/Categories/Instances.lua'
+    forever_commit = forever['commit']
+    fetch(f'https://api.github.com/repos/ATTWoWAddon/AllTheThings/git/trees/{forever_commit}?recursive=1',
+          forever_cache / 'tree.json')
+    fetch(f'https://raw.githubusercontent.com/ATTWoWAddon/AllTheThings/{forever_commit}/{camelot}',
+          forever_cache / camelot, forever['inputs'][camelot])
+    fetch(dungeon['raid_url'], ROOT / dungeon['raid_source'], dungeon['raid_sha256'])
+    for entry in dungeon['supplemental_inputs']:
+        fetch(entry['url'], ROOT / entry['path'], entry['sha256'])
     shutil.copyfile(ROOT / 'MobLog_TrinityDB/COPYING-TrinityCore', ROOT / 'tools/trinity/source/COPYING')
     print('Pinned source inputs ready. No addon data has been regenerated.')
 

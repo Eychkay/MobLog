@@ -375,7 +375,7 @@ function ML.AddInventoryItemTooltip(tooltip, id)
     end)
 
     tooltip:AddLine(" ")
-    tooltip:AddLine("MobLog inventory · " .. total .. " recorded", 0.9, 0.77, 0.48)
+    tooltip:AddLine(ML.DisplayName .. " inventory · " .. total .. " recorded", 0.9, 0.77, 0.48)
     for _, owner in ipairs(keys) do
         local holdings = owners[owner]
         tooltip:AddDoubleLine(ML.InventoryOwnerLabel(owner), tostring(holdings.total), 1, 1, 1, 1, 1, 1)

@@ -10,7 +10,7 @@ import json
 import subprocess
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='1.27'
+VERSION='1.28'
 
 
 def digest(path):
@@ -27,6 +27,10 @@ def packaged_bytes(path,client):
                 versions=[entry.strip() for entry in line.split(':',1)[1].split(',')]
                 versions=['16001'] if client=='forever' else [entry for entry in versions if entry!='16001']
                 lines[index]='## Interface: '+', '.join(versions)
+            elif client=='forever' and line.startswith('## Title:'):
+                lines[index]='## Title: WorldLog'
+            elif client=='forever' and line.startswith('## Notes:'):
+                lines[index]='## Notes: Your account-wide journal for dungeons, quests, loot and character progress.'
         payload=('\n'.join(lines)+'\n').encode('utf-8')
     return payload
 
@@ -60,6 +64,18 @@ def build(with_source=False,client='retail',check_only=False):
     if digest(ROOT/'MobLog/InstanceMaps.lua')!=map_data['output_sha256']: raise ValueError('Map output differs')
     for path,expected in (map_data['inputs'].items() if with_source else []):
         if digest(ROOT/'tools/att-review'/path)!=expected: raise ValueError('Map input differs: '+path)
+    dungeon_data=json.loads((ROOT/'MobLog/dungeon-manifest.json').read_text(encoding='utf-8'))
+    if digest(ROOT/'tools/att/import_dungeons.py')!=dungeon_data['generator_sha256']: raise ValueError('Dungeon index generator differs')
+    if digest(ROOT/'MobLog/DungeonData.lua')!=dungeon_data['output_sha256']: raise ValueError('Dungeon index differs')
+    if digest(ROOT/dungeon_data['portrait_source'])!=dungeon_data['portrait_sha256']: raise ValueError('Dungeon portrait input differs')
+    if digest(ROOT/'MobLog/LICENSE-DungeonMaps')!=dungeon_data['map_license_sha256']:
+        raise ValueError('Dungeon map license differs')
+    if with_source and digest(ROOT/dungeon_data['raid_source'])!=dungeon_data['raid_sha256']:
+        raise ValueError('Forever instance index input differs')
+    if with_source:
+        for entry in dungeon_data['supplemental_inputs']:
+            if digest(ROOT/entry['path'])!=entry['sha256']:
+                raise ValueError('Dungeon input differs: '+entry['path'])
     forever=None
     if client=='forever':
         forever=json.loads((ROOT/'MobLog_ForeverDB/forever-manifest.json').read_text(encoding='utf-8'))
@@ -77,13 +93,17 @@ def build(with_source=False,client='retail',check_only=False):
         return
     source=set(runtime)
     for name in ('LICENSE','NOTICE.md','SOURCE.md','README.md','.gitignore',
-                 'tools/build_release.py','tools/fetch_sources.py','tools/att/import_att.py','tools/att/import_maps.py',
+                 'tools/build_release.py','tools/fetch_sources.py','tools/att/import_att.py','tools/att/import_maps.py','tools/att/import_dungeons.py',
                  'tools/att/enrichment.json','tools/trinity/import_catalog.py',
                  'tools/trinity/source/COPYING','tools/trinity/build_discovery_limits.py','tools/att-review/tree.json'):
         source.add(ROOT/name)
     source.add(archive)
     source.update(ROOT/'tools/att-review'/path for path in att['inputs'])
     source.update(ROOT/'tools/att-review'/path for path in map_data['inputs'])
+    source.update(ROOT/path for path in (dungeon_data['raid_source'], dungeon_data['portrait_source'], 'tools/forever/source/att/tree.json',
+                  'tools/forever/source/att/db/Camelot/Categories/Instances.lua'))
+    source.update(ROOT/entry['path'] for entry in dungeon_data['supplemental_inputs'])
+    source.update((ROOT/'MobLog_ForeverDB').glob('npcs-*.lua'))
     if forever:
         source.update(p for p in (ROOT/'MobLog_TrinityDB').rglob('*') if p.is_file())
         source.update(ROOT/name for name in ('tools/forever/import_catalog.py','tools/forever/enrichment.json','tools/forever/source/att/tree.json'))
@@ -113,8 +133,8 @@ def build(with_source=False,client='retail',check_only=False):
     commit=subprocess.run(['git','rev-parse','HEAD'],cwd=ROOT,capture_output=True,text=True)
     source_url='https://github.com/Eychkay/MobLog'
     if commit.returncode==0: source_url+='/tree/'+commit.stdout.strip()
-    release={'source_url':source_url,'client':client,'version':VERSION,'date':'2026-12-12','previous_release':'1.26',
-             'license':'GPL-2.0-or-later','runtime_files':len(runtime),'source_files':len(source) if with_source else None,
+    release={'source_url':source_url,'client':client,'version':VERSION,'date':'2026-12-14','previous_release':'1.27',
+             'license':'GPL-3.0-only','runtime_files':len(runtime),'source_files':len(source) if with_source else None,
              'archives':{path.name:{'bytes':path.stat().st_size,'sha256':digest(path)} for path in archives}}
     (ROOT/'publishing'/f'release-manifest-{VERSION}{suffix}.json').write_text(json.dumps(release,indent=2)+'\n',encoding='utf-8')
     for path in archives: print(path.name,round(path.stat().st_size/1048576,2),'MiB',flush=True)

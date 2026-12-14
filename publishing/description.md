@@ -1,14 +1,22 @@
-# MobLog · Your Personal Bestiary
+# MobLog · Your Azeroth Journal
 
 **For World of Warcraft Retail and Forever**
 
-Build your own bestiary as you explore Azeroth. Keep track of the creatures you meet, the loot you find, and the places worth coming back to.
+Build a bestiary, find items across characters, and review the loot and gold you earn in Azeroth.
 
-**New in 1.27 for Forever.** Look up Basaltus, Vaelorian, and the Time-Lost Battalion Controller from Hyjal Summit in the bestiary.
+**New in 1.28 for WoW Forever.** The addon appears in-game as **WorldLog**. Use **Dungeons** to plan a run with floor maps, boss loot, and quest chains. Instance cards show your character's quest progress and the coin loot you recorded across sessions. The current Retail download is 1.27.
 
 [Choose your client on CurseForge](https://www.curseforge.com/wow/addons/moblog/files/all) · [See more screenshots](https://www.curseforge.com/wow/addons/moblog/gallery)
 
 ![A creature's parchment spread with an interactive 3D model and its field notes](https://media.forgecdn.net/attachments/2255/842/screenshot-2026-11-22-135641-png.png)
+
+<h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Plan a dungeon or raid in Forever</h2>
+
+Open **Dungeons** and search for an instance or switch between **Dungeons** and **Raids**. The bundled Forever index covers 28 dungeons and three raids. Cards show levels, recorded coin loot, and quest counts for both factions. Your character's faction shows completed and open quests. Hover to see how many quests are shared.
+
+Use **Map** to zoom, pan, switch floors, and click a boss to open its loot. Floor transitions and quest pins appear where their positions are known. Hyjal Summit has four interior views, The Barrow Deeps has its own interior map, and Dalaran's Underbelly uses a schematic floor plan.
+
+Use **Bosses & loot** to compare catalog drops with your personal records. Open **Quests** for known objectives, starts, turn-ins, map links, and available rewards. Follow earlier and later stages of a quest chain, including linked quests outside the instance.
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Explore your bestiary</h2>
 
@@ -28,7 +36,7 @@ Rotate, move, and zoom creature models, or use the model arrows to see discovere
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Share finds with another player</h2>
 
-Both players need MobLog, must be online, and must use the same WoW edition. Open **Share finds** from the main window or type `/ml share`.
+Both players need the addon, must be online, and must use the same WoW edition. Open **Share finds** from the main window or type `/ml share`.
 
 1. In **Send finds**, select recorded item and loot sources, creatures and encounter locations, or ore, herb, and fishing spots. Click a category heading to expand it. Select individual rows, use a category checkbox, or filter by name or zone and click **Select shown**.
 2. Enter the recipient's character name. **Retail** uses a single character name, with **Name-Realm** for a different realm. **Forever** uses a first and last name separated by a space, for example **Asha Brightvale**.
@@ -56,7 +64,7 @@ Kill ranks apply to grouped bestiary entries and unlock frames and badges, with 
 
 Use **+** to pin a creature and **\*** to unpin it. The movable, collapsible tracker shows pinned creatures and their rank progress while the bestiary is closed. Left-click a creature in the tracker to open its entry or right-click to unpin it. Use the page controls to browse more targets, lock the tracker in settings, or toggle it with `/ml tracker`. It hides automatically when you have no pinned targets.
 
-Hover over a recorded NPC to see sightings, kill totals, rank progress, and hunt target status when the game exposes a readable NPC identity. NPC tooltip details and tracker settings are available under **Options → AddOns → MobLog**.
+Hover over a recorded NPC to see sightings, kill totals, rank progress, and hunt target status when the game exposes a readable NPC identity. Find tooltip and tracker settings under **Options → AddOns → WorldLog** on Forever or **MobLog** on Retail.
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Look up loot and build a wishlist</h2>
 
@@ -82,7 +90,7 @@ Under **Recorded items**, switch between **List** and an icon **Grid**. MobLog s
 
 Check the last scan time next to each recorded location. **View drop sources** opens the catalog, and **In inventory** takes you back to your holdings. Item tooltips show each character's recorded total and how much is in bags, equipped, or on each recorded bank tab. The shared bank is listed once where available. The display is on by default and can be toggled with **Show inventory counts on item tooltips**. Each client keeps its own inventory history.
 
-**My inventory** starts on **Own faction**. Switch to **All factions** to include every recorded character. Item tooltips start on **All factions** and have a separate setting under **Options → AddOns → MobLog → Inventory factions in item tooltips**. The shared bank is available in either mode. Older records without a known faction remain visible under **All factions**. Log in once on those characters to record their faction.
+**My inventory** starts on **Own faction**. Switch to **All factions** to include every recorded character. Item tooltips start on **All factions** and have a separate **Inventory factions in item tooltips** setting. The shared bank is available in either mode. Older records without a known faction remain visible under **All factions**. Log in once on those characters to record their faction.
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Plan your profession materials</h2>
 
@@ -90,7 +98,7 @@ Select a recipe in your profession window and click **Plan materials** below its
 
 The material list shows what you need, what is in your bags, what you can collect from recorded storage, and what is missing. Hover an ingredient for the character, storage location, scan time, and any transfer restrictions. Choose **Track missing** to follow shortages under **Farm goals**. Right-click a material to open its drop and gathering sources.
 
-In the Auction House, open **MobLog** to see ingredients grouped by recipe. The selected recipe gets first use of shared stock, and covered ingredients are dimmed. Click a missing material to see its auctions. Choose an auction or enter a commodity quantity, then click **Buy** and review the purchase in WoW’s own window. Bag counts use live data when available, while bank and alt counts use recorded scans.
+In the Auction House, open **WorldLog** on Forever or **MobLog** on Retail to see ingredients grouped by recipe. The selected recipe gets first use of shared stock, and covered ingredients are dimmed. Click a missing material to see its auctions. Choose an auction or enter a commodity quantity, then click **Buy** and review the purchase in WoW’s own window. Bag counts use live data when available, while bank and alt counts use recorded scans.
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">Return to your gathering and fishing spots</h2>
 
@@ -135,9 +143,9 @@ In **History**, choose **Per session** to compare up to 12 sessions per page. Cl
 | Client | Download | Folders to extract |
 | --- | --- | --- |
 | WoW Retail | `MobLog-1.27.zip` | `MobLog` and `MobLog_TrinityDB` |
-| WoW Forever | `MobLog-1.27-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
+| WoW Forever | `MobLog-1.28-Forever.zip` | `MobLog` and `MobLog_ForeverDB` |
 
-Extract both folders into `_retail_/Interface/AddOns/` for Retail or `_forever_/Interface/AddOns/` for Forever, then fully restart WoW. Updating preserves your existing records and preferences within each client. Type `/moblog` or `/ml`, or click the MobLog minimap button to open your journal. The catalog is included and works without external addons. The interface is in English, and available creature, item, and location names follow your game client's language.
+Extract both folders into `_retail_/Interface/AddOns/` for Retail or `_forever_/Interface/AddOns/` for Forever, then fully restart WoW. Updating preserves your existing records and preferences within each client. Type `/moblog` or `/ml`, or click the minimap button. Forever also supports `/worldlog`. The catalog is included and works without external addons. The interface is in English, and available creature, item, and location names follow your game client's language.
 
 <h2 style="background-color:#2D2119;color:#F4D489;border:1px solid #AE7945;padding-left:12px;">How tracking works</h2>
 
@@ -147,4 +155,4 @@ Open-world recording depends on the information WoW exposes, so MobLog may miss 
 
 Loot history reflects the loot window, while inventory reflects your last storage scan. Personal drop percentages come from your own recorded samples and include only looted encounters inside instances. Catalog coverage varies by client and can include older data. Possible drops can depend on factors such as difficulty, faction, and game version. Catalog browsing does not add personal progress.
 
-MobLog is licensed under **GPL-2.0-or-later**. Third-party notices are included with the addon. [Source code on GitHub](https://github.com/Eychkay/MobLog)
+Original MobLog code is **GPL-2.0-or-later**. The combined 1.28 Forever package includes GPLv3 raid map data and is distributed under **GPL-3.0-only**. The addon includes its upstream license texts. [Source code on GitHub](https://github.com/Eychkay/MobLog)

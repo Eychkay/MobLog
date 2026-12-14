@@ -446,7 +446,7 @@ function ML.BuildItemBrowser(parent,ui)
     end)
     empty=Style.Ink(Text(listPaper,13)); empty:SetPoint("TOPLEFT",14,-14); empty:SetWidth(318)
     ML.BuildFooterNote(page,Text,"Personal drop samples; bag receipt is not verified.\nPossible sources may be incomplete or conditional. Hover for details.",
-        "Not observed drops are items without a drop recorded by MobLog; bag receipt is not verified.\nPossible sources may be incomplete or conditional. Percentages use your observations only.")
+        "Not observed drops are possible drops without a personal record.\nPossible sources may be incomplete or conditional. Percentages use your observations only.")
     searchStatus=Text(page,10); searchStatus:SetPoint("TOPLEFT",28,-540); searchStatus:SetSize(344,32)
     page:SetScript("OnShow",function() ML.PublishItemSearchIndex(); ML.RefreshItemSearchStatus() end)
     page:SetScript("OnHide",function()

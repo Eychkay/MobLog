@@ -23,6 +23,8 @@
 /tools/att/*
 !/tools/att/import_att.py
 !/tools/att/import_maps.py
+!/tools/att/import_dungeons.py
+!/tools/att/forever-dungeon-portraits.json
 !/tools/att/enrichment.json
 /publishing/*
 !/publishing/changelog-1.1.1.md
@@ -77,3 +79,5 @@ __pycache__/
 !/publishing/release-notes-1.26.md
 !/publishing/changelog-1.27.md
 !/publishing/release-notes-1.27.md
+!/publishing/changelog-1.28.md
+!/publishing/release-notes-1.28.md

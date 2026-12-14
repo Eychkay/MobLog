@@ -69,6 +69,9 @@ local function CreditSource(totals, place, receipt)
         local sources = place.sources or {}
         sources[source] = (sources[source] or 0) + amount
         place.sources = sources
+        if (source == "dungeon" or source == "raid") and ML.RefreshDungeonCoins then
+            ML.RefreshDungeonCoins()
+        end
     end
 end
 

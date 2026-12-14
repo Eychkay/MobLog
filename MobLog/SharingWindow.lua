@@ -220,7 +220,7 @@ local function StartJob(message, work)
         FinishJob()
         frame.action:SetEnabled(next(selection)~=nil)
         if not ok then
-            frame.status:SetText("MobLog could not process these finds.")
+            frame.status:SetText("Could not process these finds.")
             geterrorhandler()(err)
         end
     end

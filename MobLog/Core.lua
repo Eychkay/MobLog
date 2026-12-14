@@ -202,7 +202,7 @@ function ML.ConfirmTarget()
     else ML.Print("This mob has already been recorded.") end
 end
 
-function ML.Print(message) print("|cff58d6bdMobLog|r  " .. message) end
+function ML.Print(message) print("|cff58d6bd" .. ML.DisplayName .. "|r  " .. message) end
 
 local function ReadLoot()
     -- Each corpse may contribute multiple slots; GUID dedup also covers AoE loot,
@@ -255,7 +255,8 @@ frame:SetScript("OnEvent", function(_, event, name)
             end
             if not next(entries) then ML.db.sightingSeen[guid] = nil end
         end
-        ML.Print("Ready. Type /moblog to open your bestiary.")
+        ML.Print(ML.IsForever and "Ready. Type /worldlog to open your journal."
+            or "Ready. Type /moblog to open your bestiary.")
     elseif ML.db then
         if event == "PLAYER_LOGIN" then
             ML.UpdateCharacter()
@@ -303,6 +304,7 @@ for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD"
 end
 SLASH_MOBLOG1 = "/moblog"
 SLASH_MOBLOG2 = "/ml"
+if ML.IsForever then SLASH_MOBLOG3 = "/worldlog" end
 SlashCmdList.MOBLOG = function(text)
     if text == "share" then ML.OpenSharing()
     elseif text == "tracker" then ML.ToggleHuntTracker()

@@ -6,7 +6,7 @@ local category
 function ML.RegisterOptions()
     if category or not Settings or not Settings.RegisterVerticalLayoutCategory then return end
 
-    category = Settings.RegisterVerticalLayoutCategory("MobLog")
+    category = Settings.RegisterVerticalLayoutCategory(ML.DisplayName)
     local label = "Mark as seen only when targeted"
     local tooltip = "When enabled, NPCs are marked as Seen only when you select them as your target. " ..
         "Enabling this can reduce micro-stutters in crowded cities and lower CPU usage, improving performance.\n\n" ..
@@ -40,18 +40,18 @@ function ML.RegisterOptions()
             "Your usual sighting preference resumes when you leave. Kill tracking is unchanged."
     end)
     local tooltipSetting = Settings.RegisterProxySetting(category, "MobLog_NPCTooltip", Settings.VarType.Boolean,
-        "Show MobLog details in NPC tooltips", true,
+        "Show " .. ML.DisplayName .. " details in NPC tooltips", true,
         function() return ML.db.options.npcTooltip ~= false end,
         function(value) ML.db.options.npcTooltip = value end)
     Settings.CreateCheckbox(category, tooltipSetting,
         "Show recorded kills, sightings, collection rank progress and hunt target status for known NPCs. " ..
-        "Uses existing records only. Hidden NPC identities cannot be matched, so restricted tooltips may not show MobLog details.")
+        "Uses existing records only. Restricted tooltips can show recorded details when the game exposes a readable NPC identity.")
     local factionDropdown = Settings.CreateDropdown and Settings.CreateControlTextContainer
     local itemTooltipFaction = Settings.RegisterProxySetting(category, "MobLog_ItemTooltipFaction", Settings.VarType.Boolean,
         factionDropdown and "Inventory factions in item tooltips" or "Only show own faction in item tooltips", false,
         function() return ML.db.options.inventoryTooltipOwnFaction == true end,
         function(value) ML.db.options.inventoryTooltipOwnFaction = value end)
-    local itemTooltipHelp = "Choose which characters appear in MobLog's item tooltips. The shared bank is included in both modes."
+    local itemTooltipHelp = "Choose which characters appear in item tooltips. The shared bank is included in both modes."
     if factionDropdown then
         Settings.CreateDropdown(category, itemTooltipFaction, function()
             local options = Settings.CreateControlTextContainer()
@@ -82,7 +82,7 @@ function ML.RegisterOptions()
             if value then ML.ScheduleBackgroundCatalog() end
         end)
     Settings.CreateCheckbox(category,catalogSetting,
-        "Prepare the catalog automatically after login or UI reload, even while MobLog is closed. "..
+        "Prepare the catalog automatically after login or UI reload, even while the journal is closed. "..
         "Uses smaller timer steps and pauses in combat. Disable to prepare only while the window is open. "..
         "Initial addon-file loading is synchronous and may briefly pause the game. Enabled by default.")
     local scanSetting=Settings.RegisterProxySetting(category,"MobLog_BackgroundItemScan",Settings.VarType.Boolean,

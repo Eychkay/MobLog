@@ -3,6 +3,7 @@
 local _, ML = ...
 local _, _, _, interface = GetBuildInfo()
 ML.IsForever = type(interface) == "number" and interface >= 16000 and interface < 17000
+ML.DisplayName = ML.IsForever and "WorldLog" or "MobLog"
 ML.CatalogAddon = ML.IsForever and "MobLog_ForeverDB" or "MobLog_TrinityDB"
 ML.ClientCapitals = ML.IsForever and {
     [1453] = true, -- Stormwind

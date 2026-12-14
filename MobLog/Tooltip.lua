@@ -23,7 +23,7 @@ function ML.AddNPCTooltip(tooltip, data)
     local mob = ML.tooltipGroups[id] or ML.db.mobs[id]
     tooltip.mobLogNPC = id
     tooltip:AddLine(" ")
-    tooltip:AddLine("MobLog", 0.35, 0.84, 0.74)
+    tooltip:AddLine(ML.DisplayName, 0.35, 0.84, 0.74)
     tooltip:AddLine(string.format("%d recorded kills · %d sightings", mob.count or 0, mob.sightings or 0), 0.85, 0.82, 0.74)
     tooltip:AddLine(ML.CollectionProgress(mob), 0.85, 0.82, 0.74, true)
     if ML.IsHuntTarget(mob) then tooltip:AddLine("Hunt target", 1, 0.82, 0.4) end

@@ -61,7 +61,7 @@
     "MobLog_TrinityDB/npcs-8.lua": "80e5ce7661928399a72c23692d9c72f7ee5fb55807a02c9de2bfd5f715ed8296",
     "MobLog_TrinityDB/npcs-9.lua": "1d3e588fba688885117d4176c5c36d71ad53e8f9e2ebfa85f4d7c7ab8a4bc88a"
   },
-  "generator_sha256": "c9d01ce3206b92b439d536460464e339d4ee465038cf647f119ce0b4ad78fe3b",
+  "generator_sha256": "59f0a98b21f384a18784b72ebdb4a35ad538edfc0ae84e90be9b0a0e24459b86",
   "npcs": 4887,
   "unnamed_npcs": 436,
   "items": 1229,

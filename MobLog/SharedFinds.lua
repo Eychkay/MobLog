@@ -140,13 +140,13 @@ function Share.Parse(code, checkpoint)
     code = code:match("^%s*(.-)%s*$")
     local version, client, payload = code:match("^MOBLOG:(%d+):(%u+):(.+)$")
     if version ~= "3" and version ~= "4" then
-        return nil, "Invalid or unsupported MobLog package."
+        return nil, "Invalid or unsupported finds package."
     end
     if client ~= Share.client then return nil, "This package is for a different WoW client." end
     if version == "4" then
         local api = C_EncodingUtil
         if not (api and api.DecodeBase64 and api.DecompressString and Enum and Enum.CompressionMethod) then
-            return nil, "This client cannot read compressed MobLog packages."
+            return nil, "This client cannot read compressed finds packages."
         end
         local ok, compressed = pcall(api.DecodeBase64, payload)
         if ok and type(compressed) == "string" then

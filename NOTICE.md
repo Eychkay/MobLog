@@ -2,12 +2,17 @@
 
 Copyright (C) 2026 MobLog contributors.
 
-MobLog 1.27's original addon source, build scripts, documentation and original
+MobLog 1.28's original addon source, build scripts, documentation and original
 packaged artwork are distributed under the GNU General Public License, version 2
 or (at your option) any later version: **GPL-2.0-or-later**. See `LICENSE` for the
 complete license. You may redistribute and modify this work under those terms.
 It is provided WITHOUT ANY WARRANTY, including implied warranties of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+The combined WorldLog addon distributed for WoW Forever in 1.28 is under
+**GPL-3.0-only**. Its dungeon data includes GPLv3 raid map references from
+Forever Dungeon Routes and MapUtils. See `MobLog/LICENSE-DungeonMaps` for their
+license texts and `SOURCE.md` for attribution and corresponding source.
 
 This release does not change the terms of independently copyrighted upstream
 material or purport to grant rights to Blizzard game assets/trademarks. Referenced

@@ -9,13 +9,27 @@ includes an optional bundled creature/loot catalog for discoveries still ahead.
 Copy **MobLog** and **MobLog_TrinityDB** from **MobLog-1.27.zip** into
 World of Warcraft/_retail_/Interface/AddOns/. Restart WoW after updating.
 For Forever, install **MobLog** and **MobLog_ForeverDB** from
-**MobLog-1.27-Forever.zip** into `_forever_/Interface/AddOns/`.
+**MobLog-1.28-Forever.zip** into `_forever_/Interface/AddOns/`. It appears as
+**WorldLog** in-game. Restart WoW after updating.
 Use the package matching your client. Each package contains two addon folders. No external addon or library is
 needed. Personal records and preferences are preserved.
 
 Open with /moblog, /ml or the minimap button. The Mobs, Items, Session and Areas
 pages offer search, sorting, account-wide character breakdowns, class colors,
 interactive model previews and navigation between creatures and observed items.
+In Forever, `/worldlog` also opens the journal.
+
+## Plan dungeon and raid runs in Forever
+
+Open **Dungeons** to browse the 28 dungeons and three raids in the bundled
+Forever index. Explore floors, switch levels from map markers where available,
+and select encounters to see possible loot alongside your recorded finds.
+Dalaran's Underbelly uses a schematic floor plan.
+
+The instance cards show the current character's completed and open quests,
+the other faction's quest count, and recorded coin loot across sessions.
+Hover to see shared quests. The **Quests** tab shows objectives, known
+quest-givers and turn-ins, map links, and quest chains where data is available.
 
 ## Share finds in game
 
@@ -263,20 +277,22 @@ or conditional variants. Compact indexes provide habitat memberships for 24,502
 NPCs and 451 area keys; another index provides 333 dungeon-map entry points.
 These are derived from the same pinned data, not newly observed progress.
 
-GPL-2.0-or-later with upstream GPL/MIT notices retained. See LICENSE, NOTICE.md,
-SOURCE.md and bundled provider notices/manifests. The matching source is available
-at https://github.com/Eychkay/MobLog with a tag for each release. Pinned source
+Original MobLog code is GPL-2.0-or-later. The combined 1.28 Forever release
+includes GPLv3 raid map data and is distributed under GPL-3.0-only. See LICENSE,
+NOTICE.md, SOURCE.md and the bundled license texts. The release manifest links
+the matching source commit at https://github.com/Eychkay/MobLog. Pinned source
 inputs and rebuild instructions are documented in SOURCE.md.
 ATT does not need to be installed.
 
 ## Releases
 
-Download the installable ZIP from [GitHub Releases](https://github.com/Eychkay/MobLog/releases).
+Choose your client on [CurseForge](https://www.curseforge.com/wow/addons/moblog/files/all).
 Install both included addon directories. Do not install GitHub's automatic
 "Source code" ZIP directly into your AddOns folder.
 
-Forever release: [Changelog](publishing/changelog-1.1.3.md).
-Forever overview: [Release notes](publishing/release-notes-1.1.3.md).
+**Forever 1.28** · [Changelog](publishing/changelog-1.28.md) · [Release notes](publishing/release-notes-1.28.md)
+
+**Retail 1.27** · [Changelog](publishing/changelog-1.27.md) · [Release notes](publishing/release-notes-1.27.md)
 
 ## Forever
 
@@ -288,5 +304,3 @@ Each client selects its own catalog; records remain in that client's saved data.
 The Forever catalog uses separate creature, loot and map references. Coverage is
 incomplete: some names and creature details require a personal encounter before
 the game can supply them. Instances remain loot-based only.
-
-[Current changelog](publishing/changelog-1.27.md) · [Current release notes](publishing/release-notes-1.27.md)
