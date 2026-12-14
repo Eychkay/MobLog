@@ -1,10 +1,12 @@
-# MobLog · Your Azeroth Journal
+# WorldLog · Your Azeroth Journal
 
-**For World of Warcraft Retail and Forever**
+**MobLog has been renamed to WorldLog in WoW Forever as of 1.28.** Use `MobLog-1.28-Forever.zip` to update your existing installation and carry your records and settings forward. Open WorldLog with `/worldlog` or `/ml`.
+
+The current WoW Retail release is **MobLog 1.27**.
 
 Build a bestiary, find items across characters, and review the loot and gold you earn in Azeroth.
 
-**New in 1.28 for WoW Forever.** The addon appears in-game as **WorldLog**. Use **Dungeons** to plan a run with floor maps, boss loot, and quest chains. Instance cards show your character's quest progress and the coin loot you recorded across sessions. The current Retail download is 1.27.
+**New in 1.28 for WoW Forever.** Use **Dungeons** to plan a run with floor maps, boss loot, and quest chains. Instance cards show your character's quest progress and the coin loot you recorded across sessions.
 
 [Choose your client on CurseForge](https://www.curseforge.com/wow/addons/moblog/files/all) · [See more screenshots](https://www.curseforge.com/wow/addons/moblog/gallery)
 

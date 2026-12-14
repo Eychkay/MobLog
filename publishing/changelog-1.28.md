@@ -1,6 +1,8 @@
-# MobLog 1.28 · WoW Forever
+# WorldLog 1.28 · WoW Forever
 
-- The addon appears as **WorldLog** in the game, including the main window, AddOns settings, minimap tooltip, and Auction House tab. Open it with `/worldlog`, `/ml`, or `/moblog`.
+**MobLog has been renamed to WorldLog in WoW Forever.** Install `MobLog-1.28-Forever.zip` over your existing installation to carry your records and settings forward.
+
+- Find WorldLog in the main window, AddOns settings, minimap tooltip, and Auction House tab. Open it with `/worldlog`, `/ml`, or `/moblog`.
 - Added **Dungeons**, a searchable instance overview covering 28 dungeons and three raids. Cards show levels, faction quest counts, and coin loot recorded across sessions.
 - Added floor maps with zoom and pan, boss portraits, clickable floor transitions where mapped, and quest pins where data is available. Hyjal Summit has four interior views. The Barrow Deeps has its own interior map. Dalaran's Underbelly has a schematic floor plan.
 - Added a **Bosses & loot** view with catalog drops, personal loot records, and links to the bestiary and items. Boss details use the same portrait source as the encounter list.
